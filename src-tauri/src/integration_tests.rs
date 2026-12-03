@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use databuntu_core::{ExecuteOptions, HistoryStatus, QueryEvent, TxStatus};
 
-use crate::commands::{catalog, connections};
+use crate::commands::{catalog, connections, table};
 use crate::console::{ConsoleMessage, ConsolePayload, MessageSink, RunRequest, run};
 use crate::state::AppState;
 
@@ -575,4 +575,77 @@ async fn completion_snapshot_is_served_for_a_connected_database() {
     .await
     .expect("snapshot");
     assert!(snapshot.schemas.iter().any(|s| s.name == "app"));
+}
+
+#[tokio::test]
+async fn table_commands_read_pages_and_apply_changes_on_a_separate_session() {
+    let (_f, state, id) = connected().await;
+    let target = databuntu_core::TableRef {
+        schema: "Reporting".into(),
+        table: "Monthly Summary".into(),
+    };
+    let meta = table::meta(&state, id, "databuntu", &target)
+        .await
+        .expect("meta");
+    assert!(meta.editable());
+    let request = databuntu_core::PageRequest {
+        filter: None,
+        order: vec![],
+        offset: 0,
+        limit: 10,
+    };
+    let tab = Uuid::new_v4();
+    let before = table::page(&state, tab, id, "databuntu", &target, &request)
+        .await
+        .expect("page");
+    assert_eq!(before.columns, ["Month", "Revenue", "Note \"quoted\""]);
+    assert_eq!(before.rows.len(), 2);
+
+    let note = format!("note-{}", Uuid::new_v4());
+    let change = |value: Option<String>| databuntu_core::RowChange::Update {
+        key: vec![databuntu_core::ColumnValue {
+            column: "Month".into(),
+            value: Some("2026-02-01".into()),
+        }],
+        set: vec![databuntu_core::ColumnValue {
+            column: "Note \"quoted\"".into(),
+            value,
+        }],
+    };
+    let applied = table::apply(
+        &state,
+        id,
+        "databuntu",
+        &target,
+        &[change(Some(note.clone()))],
+    )
+    .await
+    .expect("apply");
+    assert_eq!(
+        applied,
+        databuntu_core::ApplyResult::Applied { affected: 1 }
+    );
+    let after = table::page(&state, tab, id, "databuntu", &target, &request)
+        .await
+        .expect("page");
+    let tab_session = state
+        .consoles
+        .session_of(tab)
+        .await
+        .expect("table tab has its own session");
+    let shared = state
+        .session_for(id, Some("databuntu"))
+        .await
+        .expect("metadata session");
+    assert!(!Arc::ptr_eq(&tab_session, &shared));
+    assert!(
+        after
+            .rows
+            .iter()
+            .any(|row| row[2] == databuntu_core::Cell::Text(note.clone()))
+    );
+
+    table::apply(&state, id, "databuntu", &target, &[change(None)])
+        .await
+        .expect("restore");
 }

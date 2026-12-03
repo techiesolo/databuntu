@@ -8,8 +8,8 @@
 ## Overview
 - Date: 2026-12-03
 - Priority: medium
-- Implementation status: pending
-- Review status: not-reviewed
+- Implementation status: done
+- Review status: reviewed; post-review fixes unreviewed
 - Description: "Open data" trên bảng/view mở tab grid có paging, sort, filter WHERE; với bảng có PK/unique NOT NULL key: sửa ô, thêm, xoá dòng, xem trước SQL rồi commit trong 1 transaction.
 
 ## Key insights
@@ -73,28 +73,28 @@ crates/postgres/src/table.rs
 9. Bật "Open data" trong tree; cảnh báo đóng tab có pending.
 
 ## Todo list
-- [ ] Types core
-- [ ] table_meta (PK/unique, generated, identity)
-- [ ] SQL builders + unit tests
-- [ ] table_page / fetch_cell
-- [ ] apply transaction + conflict detection + refresh
-- [ ] preview
-- [ ] Commands
-- [ ] PageStore + changeSet + tests
-- [ ] UI tab, preview, cell dialog, grid edit
-- [ ] Open data từ tree
+- [x] Types core
+- [x] table_meta (PK/unique, generated, identity)
+- [x] SQL builders + unit tests
+- [x] table_page / fetch_cell
+- [x] apply transaction + conflict detection + refresh
+- [x] preview
+- [x] Commands
+- [x] PageStore + changeSet + tests
+- [x] UI tab, preview, cell dialog, grid edit
+- [x] Open data từ tree
 
 ## Success criteria
-- [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
-- [ ] `cargo test -p databuntu-postgres` exits 0 (builder: ≥10 test, gồm identifier đặc biệt, NULL, generated bị loại, composite key)
-- [ ] `DATABUNTU_TEST_PG17_URL=… cargo test -p databuntu-postgres --features integration` exits 0, gồm:
+- [x] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
+- [x] `cargo test -p databuntu-postgres` exits 0 (builder: ≥10 test, gồm identifier đặc biệt, NULL, generated bị loại, composite key)
+- [x] `DATABUNTU_TEST_PG17_URL=… cargo test -p databuntu-postgres --features integration` exits 0, gồm:
   - bảng không PK → `key = None`; bảng composite PK → key 2 cột; unique-nullable không được chọn
   - update jsonb/uuid/timestamptz/numeric/array/enum qua `::text::type` thành công, đọc lại đúng
   - ChangeSet có 1 câu lỗi (vi phạm NOT NULL) → không thay đổi nào được lưu (kiểm từ session khác)
   - dòng bị session khác xoá trước khi submit → ApplyError conflict, ROLLBACK
   - WHERE người dùng sai cú pháp → Error 42601
-- [ ] `pnpm test` exits 0: changeSet (sửa về giá trị gốc → hết pending; xoá dòng mới thêm → bỏ khỏi inserts), PageStore paging
-- [ ] `pnpm lint && pnpm typecheck` exits 0
+- [x] `pnpm test` exits 0: changeSet (sửa về giá trị gốc → hết pending; xoá dòng mới thêm → bỏ khỏi inserts), PageStore paging
+- [x] `pnpm lint && pnpm typecheck` exits 0
 - [ ] Thủ công (người dùng xác nhận): mở `app.users`, sort, filter, sửa 2 ô + thêm 1 + xoá 1, Preview đúng, Submit, dữ liệu đổi trong console; mở bảng không PK → read-only banner; gõ trực tiếp vào ô (kiểm bug Glide #1202)
 
 ## Risk assessment

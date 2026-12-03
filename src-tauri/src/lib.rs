@@ -51,6 +51,12 @@ pub fn run() {
             commands::console::console_list_drafts,
             commands::console::history_list,
             commands::console::history_clear,
+            commands::table::table_meta,
+            commands::table::table_page,
+            commands::table::table_cell,
+            commands::table::table_cancel,
+            commands::table::table_preview,
+            commands::table::table_apply,
         ])
         .run(tauri::generate_context!())
         .expect("error while running databuntu");

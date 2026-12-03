@@ -57,7 +57,7 @@ impl PgSession {
         })
     }
 
-    async fn cancel_on_server(&self) {
+    pub async fn cancel_on_server(&self) {
         if let Err(err) = self
             .client
             .cancel_token()

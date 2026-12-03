@@ -30,6 +30,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   clearMocks()
   localStorage.clear()
   document.documentElement.className = ""

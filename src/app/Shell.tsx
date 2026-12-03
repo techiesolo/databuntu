@@ -91,6 +91,7 @@ export function Shell() {
                 onEditConnection={(connection) => setDialog({ open: true, initial: connection })}
                 onSelectConnection={setActiveConnection}
                 onNewConsole={consoles.open}
+                onOpenData={consoles.openTable}
               />
             </TabsContent>
             <TabsContent value="history" className="min-h-0 flex-1">

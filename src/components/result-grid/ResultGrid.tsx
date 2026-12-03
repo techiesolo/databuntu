@@ -9,6 +9,7 @@ import {
 } from "@glideapps/glide-data-grid"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTheme } from "@/components/theme-context"
+import { gridTheme } from "@/components/result-grid/grid-theme"
 import type { Cell } from "@/lib/bindings/Cell"
 import type { ColumnMeta } from "@/lib/bindings/ColumnMeta"
 import { cellText } from "@/features/console/results"
@@ -18,33 +19,6 @@ export type ResultGridProps = {
   rowCount: number
   getRow: (index: number) => Cell[] | undefined
   version: number
-}
-
-function cssVar(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-}
-
-function gridTheme(): Partial<Theme> {
-  return {
-    accentColor: cssVar("--primary"),
-    accentLight: cssVar("--accent"),
-    textDark: cssVar("--foreground"),
-    textMedium: cssVar("--muted-foreground"),
-    textLight: cssVar("--muted-foreground"),
-    textHeader: cssVar("--foreground"),
-    bgCell: cssVar("--background"),
-    bgCellMedium: cssVar("--muted"),
-    bgHeader: cssVar("--muted"),
-    bgHeaderHasFocus: cssVar("--accent"),
-    bgHeaderHovered: cssVar("--accent"),
-    borderColor: cssVar("--border"),
-    horizontalBorderColor: cssVar("--border"),
-    fontFamily: cssVar("--font-sans") || "sans-serif",
-    baseFontStyle: "12px",
-    headerFontStyle: "600 12px",
-    cellHorizontalPadding: 6,
-    cellVerticalPadding: 2,
-  }
 }
 
 export function ResultGrid({ columns, rowCount, getRow, version }: ResultGridProps) {

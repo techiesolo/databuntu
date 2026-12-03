@@ -62,6 +62,7 @@ type Props = {
   onEditConnection: (connection: ConnectionConfig) => void
   onSelectConnection?: (connectionId: string) => void
   onNewConsole?: (connectionId: string, database: string, sql?: string) => void
+  onOpenData?: (connectionId: string, database: string, table: { schema: string; table: string }) => void
 }
 
 type Prompt = { connection: ConnectionConfig; error: string | null }
@@ -71,7 +72,7 @@ function consoleSqlFor(row: Row): string {
   return selectable ? `select *\nfrom ${qualifiedName(row)}\nlimit 100;\n` : ""
 }
 
-export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole }: Props) {
+export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole, onOpenData }: Props) {
   const { connections, status, connect, disconnect, remove, save } = useConnections()
   const consoles = useOptionalConsoles()
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
@@ -248,9 +249,18 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole 
     virtualizer.scrollToIndex(index)
   }
 
+  const openData = (row: Row) => {
+    const [database, schema, , table] = row.path
+    if (database && schema && table) onOpenData?.(row.connectionId, database, { schema, table })
+  }
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const row = rows[selectedIndex]
     switch (event.key) {
+      case "F4":
+        if (row && (row.kind === "table" || row.kind === "view" || row.kind === "materialized_view"))
+          openData(row)
+        break
       case "ArrowDown":
         select(Math.min(rows.length - 1, selectedIndex + 1))
         break
@@ -410,7 +420,9 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole 
                         </>
                       )}
                       {(row.kind === "table" || row.kind === "view" || row.kind === "materialized_view") && (
-                        <ContextMenuItem disabled>Open data</ContextMenuItem>
+                        <ContextMenuItem disabled={!onOpenData} onSelect={() => openData(row)}>
+                          Open data
+                        </ContextMenuItem>
                       )}
                     </>
                   )}

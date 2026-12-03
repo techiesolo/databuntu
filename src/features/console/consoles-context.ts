@@ -1,8 +1,12 @@
 import { createContext, useContext } from "react"
+import type { TableRef } from "@/lib/bindings/TableRef"
 import type { TxStatus } from "@/lib/bindings/TxStatus"
 
 export type ConsoleTabInfo = {
   id: string
+  kind: "console" | "table"
+  table: TableRef | null
+  dirty: boolean
   connectionId: string
   database: string
   title: string
@@ -15,6 +19,8 @@ export type ConsolesState = {
   tabs: ConsoleTabInfo[]
   activeId: string | null
   open: (connectionId: string, database: string, sql?: string) => string
+  openTable: (connectionId: string, database: string, table: TableRef) => string
+  setDirty: (id: string, dirty: boolean) => void
   close: (id: string) => Promise<void>
   activate: (id: string) => void
   updateSql: (id: string, sql: string) => void

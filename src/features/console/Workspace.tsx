@@ -1,6 +1,7 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "cn"
+import { TableDataTab } from "@/features/table-editor/TableDataTab"
 import { ConsoleTab } from "./ConsoleTab"
 import { useConsoles } from "./consoles-context"
 
@@ -45,7 +46,10 @@ export function Workspace() {
             {tab.txStatus === "failed" && (
               <span className="size-1.5 rounded-full bg-destructive" aria-label="transaction failed" />
             )}
-            <span>{tab.title}</span>
+            <span>
+              {tab.title}
+              {tab.dirty && " ●"}
+            </span>
             <button
               aria-label={`Close ${tab.title}`}
               className="rounded-sm p-0.5 hover:bg-accent"
@@ -62,7 +66,11 @@ export function Workspace() {
       <div className="min-h-0 flex-1">
         {tabs.map((tab) => (
           <div key={tab.id} className={cn("h-full", tab.id !== activeId && "hidden")}>
-            <ConsoleTab tab={tab} />
+            {tab.kind === "table" && tab.table ? (
+              <TableDataTab tab={tab} table={tab.table} />
+            ) : (
+              <ConsoleTab tab={tab} />
+            )}
           </div>
         ))}
       </div>

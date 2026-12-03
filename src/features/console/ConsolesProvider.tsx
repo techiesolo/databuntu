@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
+import type { TableRef } from "@/lib/bindings/TableRef"
 import type { TxStatus } from "@/lib/bindings/TxStatus"
 import { api, errorMessage } from "@/lib/ipc"
 import { useConnections } from "@/features/connections/connections-context"
@@ -30,6 +31,9 @@ export function ConsolesProvider({ children }: { children: ReactNode }) {
         setTabs(
           drafts.map((d) => ({
             id: d.tab_id,
+            kind: "console" as const,
+            table: null,
+            dirty: false,
             connectionId: d.connection_id,
             database: d.database,
             title: d.title,
@@ -78,6 +82,9 @@ export function ConsolesProvider({ children }: { children: ReactNode }) {
       setTabs((current) => {
         const tab: ConsoleTabInfo = {
           id,
+          kind: "console",
+          table: null,
+          dirty: false,
           connectionId,
           database,
           title: nextTitle(current),
@@ -94,6 +101,48 @@ export function ConsolesProvider({ children }: { children: ReactNode }) {
     [persist],
   )
 
+  const openTable = useCallback((connectionId: string, database: string, table: TableRef) => {
+    const id: string = crypto.randomUUID()
+    let target = id
+    setTabs((current) => {
+      const existing = current.find(
+        (t) =>
+          t.kind === "table" &&
+          t.connectionId === connectionId &&
+          t.database === database &&
+          t.table?.schema === table.schema &&
+          t.table?.table === table.table,
+      )
+      if (existing) {
+        target = existing.id
+        return current
+      }
+      return [
+        ...current,
+        {
+          id,
+          kind: "table",
+          table,
+          dirty: false,
+          connectionId,
+          database,
+          title: `${table.schema}.${table.table}`,
+          sql: "",
+          running: false,
+          txStatus: null,
+        },
+      ]
+    })
+    setActiveId(() => target)
+    return target
+  }, [])
+
+  const setDirty = useCallback((id: string, dirty: boolean) => {
+    setTabs((current) =>
+      current.map((tab) => (tab.id === id && tab.dirty !== dirty ? { ...tab, dirty } : tab)),
+    )
+  }, [])
+
   const close = useCallback(
     async (id: string) => {
       const tab = tabs.find((t) => t.id === id)
@@ -106,13 +155,16 @@ export function ConsolesProvider({ children }: { children: ReactNode }) {
       ) {
         return
       }
+      if (tab.dirty && !window.confirm(`"${tab.title}" has unsaved changes. Discard them?`)) {
+        return
+      }
       const timer = timers.current.get(id)
       if (timer) clearTimeout(timer)
       timers.current.delete(id)
       try {
         await api.closeConsole(id)
       } catch (error) {
-        toast.error(`Could not close the console cleanly: ${errorMessage(error)}`)
+        toast.error(`Could not close the tab cleanly: ${errorMessage(error)}`)
       }
       setTabs((current) => {
         const index = current.findIndex((t) => t.id === id)
@@ -157,8 +209,18 @@ export function ConsolesProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<ConsolesState>(
-    () => ({ tabs: visibleTabs, activeId, open, close, activate: setActiveId, updateSql, setRunState }),
-    [visibleTabs, activeId, open, close, updateSql, setRunState],
+    () => ({
+      tabs: visibleTabs,
+      activeId,
+      open,
+      openTable,
+      setDirty,
+      close,
+      activate: setActiveId,
+      updateSql,
+      setRunState,
+    }),
+    [visibleTabs, activeId, open, openTable, setDirty, close, updateSql, setRunState],
   )
 
   return <ConsolesContext.Provider value={value}>{children}</ConsolesContext.Provider>

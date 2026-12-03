@@ -1,5 +1,12 @@
 import { Channel, invoke } from "@tauri-apps/api/core"
 import type { AppStatus } from "./bindings/AppStatus"
+import type { ApplyResult } from "./bindings/ApplyResult"
+import type { ColumnValue } from "./bindings/ColumnValue"
+import type { PageRequest } from "./bindings/PageRequest"
+import type { RowChange } from "./bindings/RowChange"
+import type { TableMeta } from "./bindings/TableMeta"
+import type { TablePage } from "./bindings/TablePage"
+import type { TableRef } from "./bindings/TableRef"
 import type { CompletionSnapshot } from "./bindings/CompletionSnapshot"
 import type { ConsoleDraft } from "./bindings/ConsoleDraft"
 import type { ConsoleMessage } from "./bindings/ConsoleMessage"
@@ -67,7 +74,19 @@ export const api = {
   listDrafts: () => call<ConsoleDraft[]>("console_list_drafts"),
   history: (filter: string, limit: number) => call<HistoryEntry[]>("history_list", { filter, limit }),
   clearHistory: () => call<void>("history_clear"),
+  tableMeta: (target: TableTarget) => call<TableMeta>("table_meta", target),
+  tablePage: (tabId: string, target: TableTarget, request: PageRequest) =>
+    call<TablePage>("table_page", { tabId, ...target, request }),
+  tableCell: (tabId: string, target: TableTarget, key: ColumnValue[], column: string) =>
+    call<string | null>("table_cell", { tabId, ...target, key, column }),
+  tableCancel: (tabId: string) => call<boolean>("table_cancel", { tabId }),
+  tablePreview: (target: TableTarget, changes: RowChange[]) =>
+    call<string>("table_preview", { ...target, changes }),
+  tableApply: (target: TableTarget, changes: RowChange[]) =>
+    call<ApplyResult>("table_apply", { ...target, changes }),
 }
+
+export type TableTarget = { id: string; database: string; table: TableRef }
 
 export type RunQuery = {
   tabId: string
@@ -90,7 +109,7 @@ export function decodeMessage(data: unknown): ConsoleMessage {
 export type Api = typeof api
 
 export function errorMessage(error: unknown): string {
-  if (error instanceof IpcError) {
+  if (error instanceof IpcError || isCoreError(error)) {
     const detail = error.sql?.detail ? ` — ${error.sql.detail}` : ""
     return `${error.message}${detail}`
   }

@@ -14,6 +14,7 @@ pub enum ErrorKind {
     Sql,
     NotFound,
     Busy,
+    Conflict,
     Internal,
 }
 

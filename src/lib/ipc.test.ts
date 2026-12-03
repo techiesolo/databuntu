@@ -21,6 +21,22 @@ describe("ipc client", () => {
     expect(needsPassword(error)).toBe(true)
   })
 
+  it("formats plain backend error objects returned as values", () => {
+    expect(
+      errorMessage({
+        kind: "sql",
+        message: "null value in column",
+        sql: {
+          code: "23502",
+          message: "null value in column",
+          detail: "Failing row",
+          hint: null,
+          position: null,
+        },
+      }),
+    ).toBe("null value in column — Failing row")
+  })
+
   it("wraps unexpected failures as internal errors", async () => {
     installIpc({
       app_status: () => {

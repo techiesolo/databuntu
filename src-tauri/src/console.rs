@@ -97,7 +97,7 @@ impl Outcome {
 }
 
 impl Consoles {
-    async fn session_for_tab(
+    pub async fn session_for_tab(
         &self,
         state: &AppState,
         tab_id: Uuid,
@@ -158,6 +158,14 @@ impl Consoles {
         {
             tab.running = None;
         }
+    }
+
+    pub async fn session_of(&self, tab_id: Uuid) -> Option<Arc<PgSession>> {
+        self.tabs
+            .lock()
+            .await
+            .get(&tab_id)
+            .map(|tab| tab.session.clone())
     }
 
     pub async fn cancel(&self, tab_id: Uuid) -> bool {
