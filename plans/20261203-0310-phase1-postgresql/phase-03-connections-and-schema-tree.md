@@ -18,6 +18,7 @@
 - shadcn không có tree chính thức; PG có thể hàng nghìn bảng → tree ảo hoá tự viết trên `@tanstack/react-virtual` (research-02 §1).
 - `react-resizable-panels` v4 dùng API `orientation` (research-02 §1).
 - Config connection lưu file JSON tự quản lý trong core (test được không cần Tauri) thay vì `tauri-plugin-store`.
+- (Từ phase 02) `PgSession` chỉ duyệt được catalog của database nó kết nối; `children([])` đánh dấu `has_children` chỉ cho database hiện tại. Muốn mở database khác trong cây → mở thêm metadata session cho database đó (quyết định khi làm phase này).
 
 ## Requirements
 - R1: Connection lưu ở `$XDG_CONFIG_HOME/databuntu/connections.json` (mặc định `~/.config/…`), quyền file 0600, ghi atomic (tmp + rename), có `version: 1` để migrate sau.

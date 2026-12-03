@@ -8,8 +8,8 @@
 ## Overview
 - Date: 2026-12-03
 - Priority: high
-- Implementation status: pending
-- Review status: not-reviewed
+- Implementation status: done
+- Review status: reviewed; post-review fixes unreviewed
 - Description: Định nghĩa contract driver-agnostic trong `databuntu-core` (đủ chỗ cho Mongo sau này) và implement `databuntu-postgres`: connect + TLS, chạy query stream theo batch, cancel, introspection lazy, catalog cho autocomplete. Test bằng PG thật.
 
 ## Key insights
@@ -84,21 +84,21 @@ databuntu-postgres
 11. Viết integration test theo Success criteria; chạy với cả PG16 và PG17.
 
 ## Todo list
-- [ ] core: config + URI parse + tests
-- [ ] core: error/result/meta/sql + tests
-- [ ] core: traits
-- [ ] postgres: connect + TLS modes
-- [ ] postgres: error mapping
-- [ ] postgres: values/truncation
-- [ ] postgres: session execute stream + limit + cancel
-- [ ] postgres: catalog levels + completion snapshot
-- [ ] compose TLS service + cert script
-- [ ] integration tests PG16/PG17/TLS
+- [x] core: config + URI parse + tests
+- [x] core: error/result/meta/sql + tests
+- [x] core: traits
+- [x] postgres: connect + TLS modes
+- [x] postgres: error mapping
+- [x] postgres: values/truncation
+- [x] postgres: session execute stream + limit + cancel
+- [x] postgres: catalog levels + completion snapshot
+- [x] compose TLS service + cert script
+- [x] integration tests PG16/PG17/TLS
 
 ## Success criteria
-- [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
-- [ ] `cargo test -p databuntu-core` exits 0, ≥15 passing (config/URI, quote_ident, cell conversion)
-- [ ] `docker compose -f dev/compose.yml up -d --wait && DATABUNTU_TEST_PG16_URL=postgres://databuntu:databuntu@127.0.0.1:54316/databuntu DATABUNTU_TEST_PG17_URL=postgres://databuntu:databuntu@127.0.0.1:54317/databuntu DATABUNTU_TEST_PG_TLS_URL=postgres://databuntu:databuntu@127.0.0.1:54318/databuntu cargo test -p databuntu-postgres --features integration` exits 0, 0 failing; các test phải có:
+- [x] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
+- [x] `cargo test -p databuntu-core` exits 0, ≥15 passing (config/URI, quote_ident, cell conversion)
+- [x] `docker compose -f dev/compose.yml up -d --wait && DATABUNTU_TEST_PG16_URL=postgres://databuntu:databuntu@127.0.0.1:54316/databuntu DATABUNTU_TEST_PG17_URL=postgres://databuntu:databuntu@127.0.0.1:54317/databuntu DATABUNTU_TEST_PG_TLS_URL=postgres://databuntu:databuntu@127.0.0.1:54318/databuntu cargo test -p databuntu-postgres --features integration` exits 0, 0 failing; các test phải có:
   - sai password → `ErrorKind::Auth`; port đóng → `ErrorKind::Network`; host blackhole + timeout 2s → `Timeout`
   - `ssl_mode=require` với pg17-tls thành công; `verify-full` với cert self-signed → `ErrorKind::Tls`; `disable` với server bắt TLS (`hostssl` only) → lỗi
   - `select 1 as a, null as b, 'NULL' as c` → Cell `Text("1")`, `Null`, `Text("NULL")`
@@ -108,7 +108,7 @@ databuntu-postgres
   - `pg_sleep(30)` + cancel sau 300 ms → kết thúc với `57014` trong < 2 s
   - catalog: các cấp R7 trả đúng tên trong seed; schema `pg_toast` bị ẩn; tên bảng có chữ hoa/dấu cách được quote đúng
   - completion snapshot chứa mọi bảng/cột của seed
-- [ ] `cargo test --workspace` (không feature) exits 0 khi không có DB
+- [x] `cargo test --workspace` (không feature) exits 0 khi không có DB
 
 ## Risk assessment
 | Risk | Likelihood | Impact | Mitigation |

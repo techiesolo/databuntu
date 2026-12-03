@@ -41,7 +41,7 @@ pnpm tauri dev
 PostgreSQL 16 and 17 with a seeded fixture (`dev/seed/`) run in containers:
 
 ```bash
-dev/db.sh up            # start pg16 (127.0.0.1:54316) and pg17 (127.0.0.1:54317), wait until healthy
+dev/db.sh up            # start pg16 (:54316), pg17 (:54317) and TLS-only pg17-tls (:54318), wait until healthy
 dev/db.sh psql pg17     # open psql
 dev/db.sh down          # stop and delete volumes
 ```
@@ -53,10 +53,20 @@ Set `DATABUNTU_CONTAINER_ENGINE=docker` to force Docker when both engines are in
 
 ```bash
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
-pnpm lint && pnpm typecheck && pnpm test
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
 ```
+
+Driver integration tests need the development databases:
+
+```bash
+dev/db.sh up
+source dev/test-env.sh
+cargo test -p databuntu-postgres --features integration
+```
+
+They fail (not skip) when the `DATABUNTU_TEST_*_URL` variables are missing.
 
 ## Troubleshooting
 

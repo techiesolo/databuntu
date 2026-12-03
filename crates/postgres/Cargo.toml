@@ -8,7 +8,23 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+async-trait = "0.1.92"
 databuntu-core.workspace = true
+futures-util = "0.3.34"
+rustls = { version = "0.23.47", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-native-certs = "0.8.5"
+secrecy = "0.10.3"
+tokio = { version = "1.54.1", features = ["rt", "macros", "time", "net", "sync"] }
+tokio-postgres = "0.7.18"
+tokio-postgres-rustls = { version = "0.14.0", default-features = false }
+tokio-util = "0.7.20"
+tracing = "0.1.44"
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time"] }
+
+[features]
+integration = []

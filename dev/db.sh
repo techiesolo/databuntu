@@ -43,7 +43,7 @@ wait_healthy() {
 }
 
 case "${1:-}" in
-  up) compose up -d && wait_healthy ;;
+  up) ./tls/gen-cert.sh && compose up -d && wait_healthy ;;
   down) compose down -v ;;
   wait) wait_healthy ;;
   psql) shift; compose exec "${1:-pg17}" psql -U databuntu -d databuntu "${@:2}" ;;

@@ -1,15 +1,10 @@
-pub const DEFAULT_PORT: u16 = 5432;
+mod catalog;
+mod connect;
+mod errors;
+mod session;
+mod tls;
+mod values;
 
-pub fn application_name() -> &'static str {
-    databuntu_core::APP_NAME
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn application_name_comes_from_core() {
-        assert_eq!(application_name(), "databuntu");
-    }
-}
+pub use connect::PgDriver;
+pub use session::{PgSession, ROWS_PER_BATCH};
+pub use values::MAX_CELL_BYTES;

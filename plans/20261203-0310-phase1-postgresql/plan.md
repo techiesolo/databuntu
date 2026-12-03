@@ -32,7 +32,7 @@ Out (cố ý):
 | # | Phase | Status | File |
 |---|---|---|---|
 | 01 | Scaffold, toolchain & spike rủi ro (WebKitGTK, glide alpha, IPC) | done | [phase-01-scaffold-and-spike.md](phase-01-scaffold-and-spike.md) |
-| 02 | Core contracts + Postgres driver (không UI) | pending | [phase-02-core-and-postgres-driver.md](phase-02-core-and-postgres-driver.md) |
+| 02 | Core contracts + Postgres driver (không UI) | done | [phase-02-core-and-postgres-driver.md](phase-02-core-and-postgres-driver.md) |
 | 03 | Connection manager, secrets, app shell & schema tree | pending | [phase-03-connections-and-schema-tree.md](phase-03-connections-and-schema-tree.md) |
 | 04 | SQL console: editor, kết quả streaming, cancel, history, autocomplete | pending | [phase-04-sql-console.md](phase-04-sql-console.md) |
 | 05 | Table data editor (xem/sửa/thêm/xoá dòng) | pending | [phase-05-table-data-editor.md](phase-05-table-data-editor.md) |

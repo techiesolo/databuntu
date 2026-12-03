@@ -32,8 +32,23 @@ jobs:
       - name: Create placeholder frontend bundle
         run: mkdir -p dist && echo '<!doctype html>' > dist/index.html
       - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --workspace
+
+  integration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Start development databases
+        run: DATABUNTU_CONTAINER_ENGINE=docker dev/db.sh up
+      - name: Driver integration tests
+        run: |
+          source dev/test-env.sh
+          cargo test -p databuntu-postgres --features integration
+          DATABUNTU_TEST_PG17_URL=$DATABUNTU_TEST_PG16_URL \
+            cargo test -p databuntu-postgres --features integration -- --skip connects_to_pg16_and_pg17
 
   web:
     runs-on: ubuntu-24.04

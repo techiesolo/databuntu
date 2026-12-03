@@ -28,3 +28,7 @@ dist-ssr
 
 # Local tooling
 /.claude/.zk-review-pending
+
+# Generated dev TLS material
+/dev/tls/server.crt
+/dev/tls/server.key
