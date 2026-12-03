@@ -1,0 +1,30 @@
+name: databuntu-dev
+
+x-postgres: &postgres
+  environment:
+    POSTGRES_USER: databuntu
+    POSTGRES_PASSWORD: databuntu
+    POSTGRES_DB: databuntu
+  volumes:
+    - ./seed:/docker-entrypoint-initdb.d:ro,z
+  healthcheck:
+    test:
+      [
+        "CMD-SHELL",
+        "pg_isready -h 127.0.0.1 -U databuntu -d databuntu && psql -h 127.0.0.1 -U databuntu -d databuntu -tAc 'select 1 from app.seed_complete'",
+      ]
+    interval: 2s
+    timeout: 5s
+    retries: 60
+
+services:
+  pg16:
+    <<: *postgres
+    image: docker.io/library/postgres:16-alpine
+    ports:
+      - "127.0.0.1:54316:5432"
+  pg17:
+    <<: *postgres
+    image: docker.io/library/postgres:17-alpine
+    ports:
+      - "127.0.0.1:54317:5432"

@@ -8,8 +8,8 @@
 ## Overview
 - Date: 2026-12-03
 - Priority: high
-- Implementation status: pending
-- Review status: not-reviewed
+- Implementation status: done
+- Review status: reviewed; post-review fixes unreviewed
 - Description: Dựng repo chạy được end-to-end (Rust workspace + Tauri + Vite/React19/Tailwind4/shadcn) và kiểm chứng 3 rủi ro lớn nhất trước khi viết tính năng: WebKitGTK render trên Ubuntu 26.04, Glide Data Grid alpha với React 19, thông lượng IPC Raw.
 
 ## Key insights
@@ -87,29 +87,29 @@ databuntu/
 16. LICENSE Apache-2.0, README (giới thiệu, prerequisites, `pnpm install && pnpm tauri dev`, chạy compose).
 
 ## Todo list
-- [ ] Prerequisites cài xong + ghi README
-- [ ] Rust workspace + toolchain + lints
-- [ ] Vite + React 19 + Tailwind 4 + shadcn (Radix, dense) + ThemeProvider
-- [ ] Tauri init, CSP, capabilities
-- [ ] Spike IPC đo p50/p95
-- [ ] Spike Glide alpha 1M dòng + edit
+- [x] Prerequisites cài xong + ghi README
+- [x] Rust workspace + toolchain + lints
+- [x] Vite + React 19 + Tailwind 4 + shadcn (Radix, dense) + ThemeProvider
+- [x] Tauri init, CSP, capabilities
+- [x] Spike IPC đo p50/p95
+- [x] Spike Glide alpha 1M dòng + edit
 - [ ] Spike CodeMirror + IBus
-- [ ] Ghi kết quả spike + quyết định grid
-- [ ] compose PG16/17 + seed fixture
-- [ ] ESLint/Prettier/Vitest
-- [ ] CI workflow
-- [ ] Xoá code spike
-- [ ] LICENSE + README
+- [x] Ghi kết quả spike + quyết định grid
+- [x] compose PG16/17 + seed fixture
+- [x] ESLint/Prettier/Vitest
+- [x] CI workflow
+- [x] Xoá code spike
+- [x] LICENSE + README
 
 ## Success criteria
-- [ ] `cargo fmt --all --check` exits 0
-- [ ] `cargo clippy --workspace --all-targets -- -D warnings` exits 0
-- [ ] `cargo test --workspace` exits 0, ≥2 passing, 0 failing
-- [ ] `pnpm lint && pnpm typecheck` exits 0
-- [ ] `pnpm test` exits 0, ≥1 passing
-- [ ] `pnpm tauri build --debug --no-bundle` exits 0
-- [ ] `docker compose -f dev/compose.yml up -d --wait` (hoặc `podman compose`) exits 0, rồi `docker compose -f dev/compose.yml exec pg17 psql -U databuntu -c 'select count(*) from app.big_table'` in `200000`
-- [ ] `docs/spikes/20261203-p1-spike-results.md` tồn tại, có: p50 IPC (mục tiêu < 150 ms cho 2 000×20), kết quả grid (cuộn/edit), editor IBus, môi trường X11/Wayland, quyết định grid
+- [x] `cargo fmt --all --check` exits 0
+- [x] `cargo clippy --workspace --all-targets -- -D warnings` exits 0
+- [x] `cargo test --workspace` exits 0, ≥2 passing, 0 failing
+- [x] `pnpm lint && pnpm typecheck` exits 0
+- [x] `pnpm test` exits 0, ≥1 passing
+- [x] `pnpm tauri build --debug --no-bundle` exits 0
+- [x] `docker compose -f dev/compose.yml up -d --wait` (hoặc `podman compose`) exits 0, rồi `docker compose -f dev/compose.yml exec pg17 psql -U databuntu -c 'select count(*) from app.big_table'` in `200000`
+- [x] `docs/spikes/20261203-p1-spike-results.md` tồn tại, có: p50 IPC (mục tiêu < 150 ms cho 2 000×20), kết quả grid (cuộn/edit), editor IBus, môi trường X11/Wayland, quyết định grid
 - [ ] Người dùng xác nhận: `pnpm tauri dev` mở cửa sổ có nội dung, toggle dark/light hoạt động
 
 ## Risk assessment
