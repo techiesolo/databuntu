@@ -2,12 +2,58 @@
 
 A fast, open-source database client built for Ubuntu Linux, inspired by IDE-style tools such as DataGrip.
 
-> Status: early development (Phase 1 — PostgreSQL). Not usable yet.
+> Status: **alpha** — Phase 1 (PostgreSQL) is feature-complete. Expect rough edges.
+
+![Databuntu SQL console](docs/images/console.png)
 
 - Backend: Rust + [Tauri 2](https://tauri.app)
 - Frontend: React 19 + TypeScript + [shadcn/ui](https://ui.shadcn.com) (Radix) + Tailwind CSS 4
 - Grid: Glide Data Grid · Editor: CodeMirror 6
 - Roadmap: PostgreSQL → MongoDB → ClickHouse → MySQL (see [`docs/decisions/`](docs/decisions/) and [`plans/`](plans/))
+
+## Features (PostgreSQL)
+
+- Connections with SSL modes (`disable`, `prefer`, `require`, `verify-full`), URI paste, Test, passwords in the
+  system keyring (GNOME Keyring / KWallet via Secret Service; kept in memory only when no keyring is available)
+- Schema explorer: databases, schemas, tables, views, materialized views, functions, sequences, columns,
+  indexes and keys, loaded lazily; filter, keyboard navigation, copy (qualified) names
+- SQL console: multiple tabs restored on restart, PostgreSQL syntax highlighting, schema and alias-aware
+  autocomplete, run statement / selection / script, streaming results, cancel, error position marker,
+  transaction indicator, query history
+- Table data editor: paging, sorting, WHERE filter, edit / insert / delete rows with SQL preview, all
+  changes committed in one transaction with conflict detection; read-only for views and keyless tables
+- Command palette, light / dark theme following the system
+
+### Keyboard shortcuts
+
+| Action                                  | Keys                  |
+| --------------------------------------- | --------------------- |
+| Command palette                         | Ctrl+Shift+P          |
+| New console for the selected connection | Ctrl+Shift+N          |
+| Run statement under cursor / selection  | Ctrl+Enter            |
+| Run whole script                        | Ctrl+Shift+Enter      |
+| Cancel running query                    | Ctrl+.                |
+| Open table data (explorer)              | F4                    |
+| Edit cell (table editor)                | Enter or double-click |
+
+### Known limits in Phase 1
+
+- A result set shows at most 100 000 rows per statement; the table editor loads up to 100 000 rows.
+- Autocomplete understands aliases in simple `FROM`/`JOIN` lists, not CTEs or subqueries.
+- No SSH tunnel, import/export, ER diagrams or plugins yet.
+
+## Install
+
+Download the `.deb` or `.AppImage` from the [releases page](https://github.com/techiesolo/databuntu/releases)
+and verify it against `SHA256SUMS`.
+
+```bash
+sudo apt install ./Databuntu_*_amd64.deb
+# or
+chmod +x Databuntu_*_amd64.AppImage && ./Databuntu_*_amd64.AppImage
+```
+
+Configuration lives in `~/.config/databuntu/`, history and console drafts in `~/.local/share/databuntu/`.
 
 ## Build from source (Ubuntu 24.04 / 26.04)
 
@@ -22,18 +68,19 @@ sudo apt install -y build-essential pkg-config file wget curl \
 Docker with the compose plugin works instead of Podman.
 
 For end-to-end tests you also need `xvfb` and the WebKit WebDriver
-(`webkitgtk-webdriver` on 26.04, `webkit2gtk-driver` on 24.04).
+(`webkitgtk-webdriver` on 26.04, `webkit2gtk-driver` on 24.04), plus `cargo install tauri-driver --locked`.
 
 ### 2. Toolchains
 
 - Rust stable (via [rustup](https://rustup.rs)); `rust-toolchain.toml` pins the channel and components.
 - Node.js ≥ 26 and pnpm 12 (`npm install -g pnpm`).
 
-### 3. Run
+### 3. Run and package
 
 ```bash
 pnpm install
-pnpm tauri dev
+pnpm tauri dev          # development
+pnpm tauri build        # .deb and .AppImage under target/release/bundle/
 ```
 
 ## Development database
@@ -58,25 +105,32 @@ cargo test --workspace
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
 ```
 
-Driver integration tests need the development databases:
+Integration tests need the development databases; they fail (not skip) when the `DATABUNTU_TEST_*_URL`
+variables are missing:
 
 ```bash
 dev/db.sh up
 source dev/test-env.sh
-cargo test -p databuntu-postgres --features integration
+cargo test -p databuntu-postgres -p databuntu --features databuntu-postgres/integration,databuntu/integration
 ```
 
-They fail (not skip) when the `DATABUNTU_TEST_*_URL` variables are missing.
+End-to-end smoke test (runs under Xvfb when there is no display):
+
+```bash
+pnpm tauri build --debug --no-bundle
+pnpm e2e
+```
+
+TypeScript types for IPC are generated from Rust with `pnpm bindings`; CI fails when they are out of date.
 
 ## Troubleshooting
 
-WebKitGTK may render a blank window on some NVIDIA / Wayland setups. Try, in order:
+On NVIDIA GPUs Databuntu sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` (and `__NV_DISABLE_EXPLICIT_SYNC=1` on
+Wayland) at startup unless you set them yourself; set `DATABUNTU_NO_GPU_WORKAROUND=1` to disable this.
+If the window is still blank, try `WEBKIT_DISABLE_COMPOSITING_MODE=1`.
 
-```bash
-__NV_DISABLE_EXPLICIT_SYNC=1 pnpm tauri dev
-WEBKIT_DISABLE_DMABUF_RENDERER=1 pnpm tauri dev
-WEBKIT_DISABLE_COMPOSITING_MODE=1 pnpm tauri dev
-```
+When no Secret Service is running (minimal sessions, SSH), the status bar shows "Keyring unavailable" and
+saved passwords last only until Databuntu exits.
 
 ## License
 

@@ -10,6 +10,11 @@ export function ConnectionsProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Record<string, LiveStatus>>({})
   const [secretStorageAvailable, setSecretStorageAvailable] = useState(true)
   const [loading, setLoading] = useState(true)
+  const [schemaEpoch, setSchemaEpoch] = useState<Record<string, number>>({})
+
+  const refreshSchema = useCallback((id: string) => {
+    setSchemaEpoch((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }))
+  }, [])
 
   const setOne = useCallback((id: string, next: LiveStatus) => {
     setStatus((current) => ({ ...current, [id]: next }))
@@ -112,8 +117,22 @@ export function ConnectionsProvider({ children }: { children: ReactNode }) {
       remove,
       connect,
       disconnect,
+      schemaEpoch,
+      refreshSchema,
     }),
-    [connections, status, secretStorageAvailable, loading, refresh, save, remove, connect, disconnect],
+    [
+      connections,
+      status,
+      secretStorageAvailable,
+      loading,
+      refresh,
+      save,
+      remove,
+      connect,
+      disconnect,
+      schemaEpoch,
+      refreshSchema,
+    ],
   )
 
   return <ConnectionsContext.Provider value={value}>{children}</ConnectionsContext.Provider>

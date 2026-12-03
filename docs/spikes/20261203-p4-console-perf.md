@@ -17,15 +17,26 @@
 "First rows visible" includes WebDriver key dispatch and a 25 ms polling interval.
 Frame gaps are `requestAnimationFrame` intervals while the result streams in.
 
+### Release build (phase 06)
+
+Same machine and scenario, `pnpm tauri build` (release, optimised):
+
+| Build | First rows visible | Total until `ok` | Backend time | Frame gap p50 / p95 / max |
+|---|---|---|---|---|
+| release | 305 ms | 1.2 s | 305 ms | 200 / 503 / 503 ms (6 frames) |
+
+The backend is ~10× faster in release, so batches arrive in a burst and the main thread spends that
+burst decoding and rendering: fewer, longer frames.
+
 ## Verdict against R4
 
-- First rows < 300 ms: **not met on this machine** (353–560 ms).
-- Main thread never blocked > 100 ms: **not met on this machine** (p95 125–212 ms, max 311–579 ms).
+- First rows < 300 ms: **borderline** — 305 ms on the release build, 353–560 ms on debug.
+- Main thread never blocked > 100 ms: **not met on this machine** (release max 503 ms; debug max 311–579 ms).
 - Run-to-run variance is large; the environment (debug build, no GPU, slow CPU) is the worst case.
 
 ## Follow-ups
 
-- Re-measure on a release build on a desktop GPU in phase 06 before deciding on more work.
+- Re-measure on a desktop with a GPU before deciding on more work.
 - If still over budget: decode batches in a Web Worker, and send larger batches less often
   (the backend already streams 1 000-row batches; the UI throttle is `UI_REFRESH_MS` in
   `src/features/console/useQueryRunner.ts`).

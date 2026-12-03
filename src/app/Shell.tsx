@@ -13,6 +13,7 @@ import { useConsoles } from "@/features/console/consoles-context"
 import { Workspace } from "@/features/console/Workspace"
 import { HistoryPanel } from "@/features/history/HistoryPanel"
 import { SchemaTree } from "@/features/explorer/SchemaTree"
+import { CommandPalette } from "./CommandPalette"
 import { StatusBar } from "./StatusBar"
 
 type DialogState = { open: false } | { open: true; initial?: ConnectionConfig }
@@ -105,6 +106,11 @@ export function Shell() {
         </ResizablePanel>
       </ResizablePanelGroup>
       <StatusBar connectionId={activeConnection} />
+      <CommandPalette
+        onNewConnection={() => setDialog({ open: true })}
+        onNewConsole={newConsole}
+        canOpenConsole={consoleTarget !== null}
+      />
       <ConnectionDialog
         open={dialog.open}
         initial={dialog.open ? dialog.initial : undefined}

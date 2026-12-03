@@ -14,7 +14,7 @@ import {
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { cn } from "cn"
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { toast } from "sonner"
 import {
   ContextMenu,
@@ -28,7 +28,7 @@ import type { ConnectionConfig } from "@/lib/bindings/ConnectionConfig"
 import { api, errorMessage, IpcError, needsPassword } from "@/lib/ipc"
 import { useConnections } from "@/features/connections/connections-context"
 import { PasswordPrompt } from "@/features/connections/PasswordPrompt"
-import { openTransactionTabs, useOptionalConsoles } from "@/features/console/consoles-context"
+import { useGuardedDisconnect } from "@/features/console/consoles-context"
 import {
   connectionKey,
   descendantKeys,
@@ -73,8 +73,10 @@ function consoleSqlFor(row: Row): string {
 }
 
 export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole, onOpenData }: Props) {
-  const { connections, status, connect, disconnect, remove, save } = useConnections()
-  const consoles = useOptionalConsoles()
+  const { connections, status, connect, remove, save, schemaEpoch } = useConnections()
+  const guardedDisconnect = useGuardedDisconnect()
+  const seenEpochs = useRef<Record<string, number>>({})
+  const loading = useRef(new Set<string>())
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const [children, setChildren] = useState<Map<string, ChildState>>(() => new Map())
   const [filter, setFilter] = useState("")
@@ -99,12 +101,16 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
   const load = useCallback(
     async (connectionId: string, path: string[]) => {
       const key = keyFor(connectionId, path)
+      if (loading.current.has(key)) return
+      loading.current.add(key)
       setChild(key, { status: "loading" })
       try {
         const nodes = await api.catalogChildren(connectionId, path)
         setChild(key, { status: "loaded", nodes })
       } catch (error) {
         setChild(key, { status: "error", message: errorMessage(error) })
+      } finally {
+        loading.current.delete(key)
       }
     },
     [setChild],
@@ -126,6 +132,21 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
     setExpanded((current) => new Set([...current].filter((key) => !ownedBy(connectionId, key))))
     setChildren((current) => new Map([...current].filter(([key]) => !ownedBy(connectionId, key))))
   }, [])
+
+  useEffect(() => {
+    const changed = Object.keys(schemaEpoch).filter((id) => seenEpochs.current[id] !== schemaEpoch[id])
+    if (changed.length === 0) return
+    seenEpochs.current = { ...schemaEpoch }
+    const frame = requestAnimationFrame(() => {
+      for (const id of changed) {
+        const root = connectionKey(id)
+        setExpanded((current) => new Set([...current].filter((key) => key === root || !ownedBy(id, key))))
+        setChildren((current) => new Map([...current].filter(([key]) => !ownedBy(id, key))))
+        if (expanded.has(root) && status[id]?.state === "connected") void load(id, [])
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [schemaEpoch, expanded, status, load])
 
   const openConnection = useCallback(
     async (connection: ConnectionConfig, password: string | null = null) => {
@@ -179,13 +200,17 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
           void tryOpenConnection(connection)
           return
         }
+        forget(row.connectionId)
+        expand(row.key)
+        void load(row.connectionId, [])
+        return
       }
       expand(row.key)
       if (!children.has(row.key) || children.get(row.key)?.status === "error") {
         void load(row.connectionId, row.path)
       }
     },
-    [children, collapse, connections, expand, load, status, tryOpenConnection],
+    [children, collapse, connections, expand, forget, load, status, tryOpenConnection],
   )
 
   const refresh = useCallback(
@@ -202,17 +227,7 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
   )
 
   const closeConnection = async (connectionId: string) => {
-    const pending = openTransactionTabs(consoles, connectionId)
-    if (
-      pending.length > 0 &&
-      !window.confirm(
-        `${pending.map((t) => t.title).join(", ")} ${pending.length === 1 ? "has" : "have"} an open transaction. Disconnect and roll back?`,
-      )
-    ) {
-      return
-    }
-    await disconnect(connectionId)
-    forget(connectionId)
+    if (await guardedDisconnect(connectionId)) forget(connectionId)
   }
 
   const deleteConnection = async (connection: ConnectionConfig) => {

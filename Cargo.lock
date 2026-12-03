@@ -750,7 +750,7 @@ dependencies = [
 
 [[package]]
 name = "databuntu"
-version = "0.1.0"
+version = "0.1.0-alpha.0"
 dependencies = [
  "databuntu-core",
  "databuntu-postgres",
@@ -763,6 +763,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-log",
+ "tauri-plugin-window-state",
  "tempfile",
  "tokio",
  "tokio-util",
@@ -774,7 +775,7 @@ dependencies = [
 
 [[package]]
 name = "databuntu-core"
-version = "0.1.0"
+version = "0.1.0-alpha.0"
 dependencies = [
  "async-trait",
  "percent-encoding",
@@ -793,7 +794,7 @@ dependencies = [
 
 [[package]]
 name = "databuntu-postgres"
-version = "0.1.0"
+version = "0.1.0-alpha.0"
 dependencies = [
  "async-trait",
  "databuntu-core",
@@ -3996,6 +3997,21 @@ dependencies = [
  "tauri-plugin",
  "thiserror 2.0.21",
  "time",
+]
+
+[[package]]
+name = "tauri-plugin-window-state"
+version = "2.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5d6815cab7b212f9cfe16a9d79d8d22f9e14159e4a9460f7dec1467167a008e3"
+dependencies = [
+ "bitflags",
+ "log",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

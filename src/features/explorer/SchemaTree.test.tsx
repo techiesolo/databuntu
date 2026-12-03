@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { ThemeProvider } from "@/components/theme-provider"
 import type { MetaNode } from "@/lib/bindings/MetaNode"
+import { useConnections } from "@/features/connections/connections-context"
 import { ConnectionsProvider } from "@/features/connections/ConnectionsProvider"
 import { coreError, installIpc, sampleConnection, type Handler } from "@/test/ipc-mock"
 import { SchemaTree } from "./SchemaTree"
@@ -124,6 +125,26 @@ describe("SchemaTree", () => {
     expect(calls.indexOf(save)).toBeGreaterThan(connectIndex)
   })
 
+  it("reloads an expanded connection when its schema is refreshed", async () => {
+    const calls = installIpc(handlers())
+    render(
+      <ThemeProvider>
+        <ConnectionsProvider>
+          <SchemaTree onEditConnection={() => {}} />
+          <RefreshButton />
+        </ConnectionsProvider>
+      </ThemeProvider>,
+    )
+    await userEvent.dblClick(await item("Local PG"))
+    await userEvent.dblClick(await item("app"))
+    await item("Reporting")
+    const before = calls.filter((c) => c.cmd === "catalog_children").length
+    await userEvent.click(screen.getByRole("button", { name: "refresh" }))
+    await waitFor(() => expect(screen.queryByText("Reporting")).not.toBeInTheDocument())
+    await waitFor(() => expect(calls.filter((c) => c.cmd === "catalog_children").length).toBe(before + 1))
+    expect(calls.at(-1)?.args.path).toEqual([])
+  })
+
   it("shows a catalog error inline under the node", async () => {
     installIpc(handlers())
     renderTree()
@@ -161,3 +182,8 @@ describe("SchemaTree", () => {
     expect(screen.queryByText("postgres")).not.toBeInTheDocument()
   })
 })
+
+function RefreshButton() {
+  const { refreshSchema } = useConnections()
+  return <button onClick={() => refreshSchema(sampleConnection.id)}>refresh</button>
+}

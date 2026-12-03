@@ -23,7 +23,8 @@ function rangeToRun(view: EditorView, mode: RunMode): Range | null {
 }
 
 export function ConsoleTab({ tab }: { tab: ConsoleTabInfo }) {
-  const { connections, status, connect } = useConnections()
+  const { connections, status, connect, schemaEpoch } = useConnections()
+  const epoch = schemaEpoch[tab.connectionId] ?? 0
   const { updateSql, setRunState } = useConsoles()
   const [schema, setSchema] = useState<SQLNamespace>({})
   const [schemaVersion, setSchemaVersion] = useState(0)
@@ -43,7 +44,7 @@ export function ConsoleTab({ tab }: { tab: ConsoleTabInfo }) {
     return () => {
       active = false
     }
-  }, [connected, tab.connectionId, tab.database, schemaVersion])
+  }, [connected, tab.connectionId, tab.database, schemaVersion, epoch])
 
   const onFinished = useCallback(
     (summary: RunSummary | null) => {

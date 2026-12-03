@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Databuntu",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.0",
   "identifier": "io.github.techiesolo.databuntu",
   "build": {
     "frontendDist": "../dist",
@@ -28,15 +28,28 @@
   "bundle": {
     "active": true,
     "targets": ["deb", "appimage"],
-    "icon": [
-      "icons/32x32.png",
-      "icons/128x128.png",
-      "icons/128x128@2x.png",
-      "icons/icon.icns",
-      "icons/icon.ico"
-    ],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"],
     "category": "DeveloperTool",
-    "shortDescription": "Database client for Ubuntu"
+    "shortDescription": "Database client for Ubuntu",
+    "longDescription": "Databuntu is an open-source, IDE-style database client for Ubuntu.\nIt has a schema explorer, a SQL console and a table data editor.\nPostgreSQL is supported first; MongoDB, ClickHouse and MySQL are planned.",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/techiesolo/databuntu",
+    "publisher": "Databuntu contributors",
+    "copyright": "Copyright 2026 Databuntu contributors",
+    "linux": {
+      "deb": {
+        "section": "database",
+        "priority": "optional",
+        "depends": ["libc6"],
+        "files": {
+          "/usr/share/doc/databuntu/changelog.gz": "debian/changelog.gz",
+          "/usr/share/doc/databuntu/copyright": "debian/copyright"
+        }
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
   },
   "mainBinaryName": "databuntu"
 }

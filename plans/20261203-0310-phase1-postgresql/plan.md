@@ -36,7 +36,7 @@ Out (cố ý):
 | 03 | Connection manager, secrets, app shell & schema tree | done | [phase-03-connections-and-schema-tree.md](phase-03-connections-and-schema-tree.md) |
 | 04 | SQL console: editor, kết quả streaming, cancel, history, autocomplete | done | [phase-04-sql-console.md](phase-04-sql-console.md) |
 | 05 | Table data editor (xem/sửa/thêm/xoá dòng) | done | [phase-05-table-data-editor.md](phase-05-table-data-editor.md) |
-| 06 | Polish, packaging .deb/AppImage, E2E smoke, release CI | pending | [phase-06-packaging-and-release.md](phase-06-packaging-and-release.md) |
+| 06 | Polish, packaging .deb/AppImage, E2E smoke, release CI | done | [phase-06-packaging-and-release.md](phase-06-packaging-and-release.md) |
 
 Status: pending | done | blocked
 

@@ -22,6 +22,8 @@ export type ConnectionsState = {
   remove: (id: string) => Promise<void>
   connect: (id: string, password?: string | null) => Promise<void>
   disconnect: (id: string) => Promise<void>
+  schemaEpoch: Record<string, number>
+  refreshSchema: (id: string) => void
 }
 
 export const ConnectionsContext = createContext<ConnectionsState | null>(null)

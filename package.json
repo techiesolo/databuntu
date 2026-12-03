@@ -1,7 +1,7 @@
 {
   "name": "databuntu",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "tauri": "tauri",
     "format:check": "prettier --check .",
-    "bindings": "cargo test -p databuntu-core --features ts-rs export_bindings && cargo test -p databuntu export_bindings"
+    "bindings": "cargo test -p databuntu-core --features ts-rs export_bindings && cargo test -p databuntu export_bindings",
+    "e2e": "bash e2e/run.sh"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -30,6 +31,7 @@
     "@tauri-apps/api": "^2.13.0",
     "@uiw/react-codemirror": "^4.25.14",
     "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",

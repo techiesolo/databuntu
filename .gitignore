@@ -32,3 +32,6 @@ dist-ssr
 # Generated dev TLS material
 /dev/tls/server.crt
 /dev/tls/server.key
+
+# Spikes are throwaway crates with their own lockfiles
+/spikes/*/Cargo.lock

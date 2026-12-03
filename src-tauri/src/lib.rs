@@ -1,6 +1,7 @@
 mod commands;
 mod console;
 mod drafts;
+mod gpu;
 #[cfg(all(test, feature = "integration"))]
 mod integration_tests;
 mod secrets_keyring;
@@ -14,9 +15,14 @@ use tauri::Manager;
 use crate::secrets_keyring::KeyringStore;
 use crate::state::{AppState, connections_file, data_dir};
 
+pub fn apply_gpu_workarounds() {
+    gpu::apply();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(

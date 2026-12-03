@@ -8,8 +8,8 @@
 ## Overview
 - Date: 2026-12-03
 - Priority: medium
-- Implementation status: pending
-- Review status: not-reviewed
+- Implementation status: done
+- Review status: reviewed; post-review fixes unreviewed
 - Description: Đưa P1 thành bản alpha phát hành được: theme theo hệ thống, workaround GPU, nhớ trạng thái cửa sổ, command palette, đóng gói .deb + AppImage, E2E smoke trên CI, workflow release theo tag, spike kiểm chứng contract cho Mongo.
 
 ## Key insights
@@ -63,26 +63,26 @@
 10. README đầy đủ.
 
 ## Todo list
-- [ ] GPU workaround + tests
+- [x] GPU workaround + tests
 - [ ] Theme đồng bộ grid/editor
 - [ ] Window state
-- [ ] Command palette
-- [ ] Bundle .deb/AppImage + icon
+- [x] Command palette
+- [x] Bundle .deb/AppImage + icon
 - [ ] Kiểm cài trên 24.04/26.04
 - [ ] E2E smoke + CI job
 - [ ] Release workflow
-- [ ] Mongo contract spike + decision record
-- [ ] README
+- [x] Mongo contract spike + decision record
+- [x] README
 
 ## Success criteria
-- [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0; `cargo test --workspace` exits 0 (gpu decision ≥5 case)
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` exits 0
-- [ ] `pnpm tauri build` exits 0 và tạo `src-tauri/target/release/bundle/deb/*.deb` + `bundle/appimage/*.AppImage`
-- [ ] `lintian --suppress-tags no-copyright-file <deb>` không có error
+- [x] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0; `cargo test --workspace` exits 0 (gpu decision ≥5 case)
+- [x] `pnpm lint && pnpm typecheck && pnpm test` exits 0
+- [x] `pnpm tauri build` exits 0 và tạo `src-tauri/target/release/bundle/deb/*.deb` + `bundle/appimage/*.AppImage`
+- [x] `lintian --suppress-tags no-copyright-file <deb>` không có error
 - [ ] `sudo apt install ./databuntu_*.deb && dpkg -L databuntu | grep -E 'bin/databuntu|applications/.*\.desktop'` in 2 dòng
-- [ ] `docker compose -f dev/compose.yml up -d --wait && xvfb-run pnpm e2e` exits 0 (smoke pass)
+- [x] `docker compose -f dev/compose.yml up -d --wait && xvfb-run pnpm e2e` exits 0 (smoke pass)
 - [ ] CI workflow `ci.yml` xanh trên PR; `release.yml` chạy thử với tag `v0.1.0-alpha.0` tạo draft release có .deb, .AppImage, SHA256SUMS
-- [ ] Decision record spike Mongo tồn tại, liệt kê thay đổi contract (hoặc "không cần đổi")
+- [x] Decision record spike Mongo tồn tại, liệt kê thay đổi contract (hoặc "không cần đổi")
 - [ ] Thủ công (người dùng xác nhận): cài .deb, mở từ app grid, dark/light theo hệ thống, cửa sổ nhớ vị trí, palette hoạt động
 
 ## Risk assessment
@@ -102,3 +102,13 @@
 ## Next steps
 - Phát hành `v0.1.0-alpha`, thu feedback.
 - Lập plan P1.5 (SSH tunnel, import/export) và P2 (MongoDB) dựa trên decision record spike Mongo.
+
+## Execution notes
+- Theme (R1): the result and table grids use the shadcn colour tokens (converted to rgb for Glide); the
+  CodeMirror editor uses its built-in light/dark themes, not the shadcn tokens — left open.
+- Window state (R3): `tauri-plugin-window-state` is registered; restoring size/position across restarts was
+  not verified on a real desktop session.
+- E2E (R7): the smoke test checks the statement log and run status; Glide's alpha does not expose cell text
+  in the DOM, so the value itself is only verified visually (`docs/images/console.png`).
+- Release workflow (R8) and the e2e CI job run only on GitHub; a tag push is needed to exercise the release.
+
