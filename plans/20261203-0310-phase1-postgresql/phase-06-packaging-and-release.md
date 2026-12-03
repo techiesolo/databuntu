@@ -69,7 +69,7 @@
 - [x] Command palette
 - [x] Bundle .deb/AppImage + icon
 - [ ] Kiểm cài trên 24.04/26.04
-- [ ] E2E smoke + CI job
+- [x] E2E smoke + CI job
 - [ ] Release workflow
 - [x] Mongo contract spike + decision record
 - [x] README
