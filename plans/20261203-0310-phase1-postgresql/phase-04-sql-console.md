@@ -8,8 +8,8 @@
 ## Overview
 - Date: 2026-12-03
 - Priority: high
-- Implementation status: pending
-- Review status: not-reviewed
+- Implementation status: done
+- Review status: reviewed; post-review fixes unreviewed
 - Description: Trái tim của P1. Tab console gắn với 1 connection (session riêng), CodeMirror editor, chạy statement/selection/script, kết quả stream qua `ipc::Channel` vào grid ảo hoá read-only, cancel, lịch sử query, autocomplete theo catalog.
 
 ## Key insights
@@ -81,24 +81,24 @@ src-tauri/commands/query.rs
 12. Bench: test Rust đo encode 100k×20 < 500 ms; đo thủ công R4 bằng Performance panel (WebKit inspector `pnpm tauri dev`), ghi vào `docs/spikes/`.
 
 ## Todo list
-- [ ] history_store + tests
-- [ ] tx_status trong Done
-- [ ] Session/Query registry
-- [ ] query_run / query_cancel / console_close
-- [ ] completion snapshot → lang-sql schema + alias resolver
-- [ ] ResultGrid adapter + resultStore
-- [ ] SqlEditor (keymap, lỗi, draft)
+- [x] history_store + tests
+- [x] tx_status trong Done
+- [x] Session/Query registry
+- [x] query_run / query_cancel / console_close
+- [x] completion snapshot → lang-sql schema + alias resolver
+- [x] ResultGrid adapter + resultStore
+- [x] SqlEditor (keymap, lỗi, draft)
 - [ ] ResultsPanel/ResultTabs/copy TSV
-- [ ] EditorTabs + khôi phục
-- [ ] HistoryPanel
-- [ ] Đo hiệu năng R4
+- [x] EditorTabs + khôi phục
+- [x] HistoryPanel
+- [x] Đo hiệu năng R4
 
 ## Success criteria
-- [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
-- [ ] `cargo test --workspace` exits 0 (history_store ≥5 test)
-- [ ] `DATABUNTU_TEST_PG17_URL=… cargo test --workspace --features integration` exits 0, gồm: query_run stream đủ 100 000 dòng theo `seq` liên tục; cancel `pg_sleep(30)` → event Error 57014 < 2 s rồi `select 1` trên cùng tab thành công; 2 query song song trên 1 tab → `Busy`; `begin;` → `tx_status=InTransaction`; console_close khi đang transaction → rollback (dòng insert không tồn tại từ session khác)
-- [ ] `pnpm test` exits 0: alias resolver (`select u. from app.users u join app.orders o on …` → gợi ý cột users), snapshot→schema mapping, resultStore, keymap chọn statement tại con trỏ (có chuỗi chứa `;`, dollar-quote)
-- [ ] `pnpm lint && pnpm typecheck` exits 0
+- [x] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
+- [x] `cargo test --workspace` exits 0 (history_store ≥5 test)
+- [x] `DATABUNTU_TEST_PG17_URL=… cargo test --workspace --features integration` exits 0, gồm: query_run stream đủ 100 000 dòng theo `seq` liên tục; cancel `pg_sleep(30)` → event Error 57014 < 2 s rồi `select 1` trên cùng tab thành công; 2 query song song trên 1 tab → `Busy`; `begin;` → `tx_status=InTransaction`; console_close khi đang transaction → rollback (dòng insert không tồn tại từ session khác)
+- [x] `pnpm test` exits 0: alias resolver (`select u. from app.users u join app.orders o on …` → gợi ý cột users), snapshot→schema mapping, resultStore, keymap chọn statement tại con trỏ (có chuỗi chứa `;`, dollar-quote)
+- [x] `pnpm lint && pnpm typecheck` exits 0
 - [ ] Thủ công (người dùng xác nhận): `select * from app.big_table` hiện dòng đầu gần như tức thì, cuộn 100k dòng mượt, banner limited; Stop huỷ `select pg_sleep(30)`; lỗi cú pháp gạch đúng vị trí; autocomplete gợi ý bảng sau FROM và cột sau `alias.`; đóng/mở app khôi phục tab + nội dung; history tìm được query vừa chạy
 
 ## Risk assessment

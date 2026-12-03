@@ -9,12 +9,14 @@ pub const DEFAULT_MAX_ROWS: u64 = 100_000;
 pub struct ExecuteOptions {
     #[cfg_attr(feature = "ts-rs", ts(type = "number"))]
     pub max_rows: u64,
+    pub cancel_on_limit: bool,
 }
 
 impl Default for ExecuteOptions {
     fn default() -> Self {
         Self {
             max_rows: DEFAULT_MAX_ROWS,
+            cancel_on_limit: true,
         }
     }
 }
@@ -50,6 +52,15 @@ pub struct StatementDone {
     pub limited: bool,
     #[cfg_attr(feature = "ts-rs", ts(type = "number"))]
     pub elapsed_ms: u64,
+}
+
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TxStatus {
+    Idle,
+    InTransaction,
+    Failed,
 }
 
 #[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]

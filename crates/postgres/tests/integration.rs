@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use databuntu_core::{
     Catalog, Cell, ConnectionConfig, CoreError, DEFAULT_MAX_ROWS, ErrorKind, ExecuteOptions,
-    MetaKind, MetaNode, QueryEvent, Session, SslMode,
+    MetaKind, MetaNode, QueryEvent, Session, SslMode, TxStatus,
 };
 use databuntu_postgres::{PgDriver, PgSession, ROWS_PER_BATCH};
 use secrecy::SecretString;
@@ -327,7 +327,10 @@ async fn row_limit_stops_reading_a_huge_result_instead_of_draining_it() {
     let events = run_with(
         &session,
         "select a.id from app.big_table a cross join app.big_table b; select 7",
-        ExecuteOptions { max_rows: 10 },
+        ExecuteOptions {
+            max_rows: 10,
+            cancel_on_limit: true,
+        },
         CancellationToken::new(),
     )
     .await;
@@ -470,6 +473,71 @@ async fn cancel_is_honoured_while_the_consumer_is_not_reading() {
         "all rows were delivered despite the cancel"
     );
     assert_eq!(single_value(&session, "select 1").await, text("1"));
+}
+
+#[tokio::test]
+async fn transaction_status_tracks_begin_failure_and_rollback() {
+    let session = connect("DATABUNTU_TEST_PG17_URL").await;
+    assert_eq!(
+        session.transaction_status().await.expect("status"),
+        TxStatus::Idle
+    );
+    run(&session, "begin").await;
+    assert_eq!(
+        session.transaction_status().await.expect("status"),
+        TxStatus::InTransaction
+    );
+    run(&session, "select 1 / 0").await;
+    assert_eq!(
+        session.transaction_status().await.expect("status"),
+        TxStatus::Failed
+    );
+    run(&session, "rollback").await;
+    assert_eq!(
+        session.transaction_status().await.expect("status"),
+        TxStatus::Idle
+    );
+}
+
+#[tokio::test]
+async fn transaction_probe_does_not_take_a_snapshot() {
+    let session = connect("DATABUNTU_TEST_PG17_URL").await;
+    run(&session, "begin").await;
+    assert_eq!(
+        session.transaction_status().await.expect("status"),
+        TxStatus::InTransaction
+    );
+    let events = run(&session, "set transaction isolation level serializable").await;
+    assert!(
+        !events.iter().any(|e| matches!(e, QueryEvent::Error { .. })),
+        "probe must not start the transaction snapshot: {events:?}"
+    );
+    run(&session, "rollback").await;
+}
+
+#[tokio::test]
+async fn row_limit_inside_a_transaction_can_drain_instead_of_cancelling() {
+    let session = connect("DATABUNTU_TEST_PG17_URL").await;
+    run(&session, "begin").await;
+    let events = run_with(
+        &session,
+        "select * from app.big_table",
+        ExecuteOptions {
+            max_rows: 10,
+            cancel_on_limit: false,
+        },
+        CancellationToken::new(),
+    )
+    .await;
+    let Some(QueryEvent::Done { done }) = events.last() else {
+        panic!("expected done: {events:?}");
+    };
+    assert!(done.limited);
+    assert_eq!(
+        session.transaction_status().await.expect("status"),
+        TxStatus::InTransaction
+    );
+    run(&session, "rollback").await;
 }
 
 fn names(nodes: &[MetaNode]) -> Vec<&str> {

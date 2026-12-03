@@ -1,5 +1,9 @@
-import { invoke } from "@tauri-apps/api/core"
+import { Channel, invoke } from "@tauri-apps/api/core"
 import type { AppStatus } from "./bindings/AppStatus"
+import type { CompletionSnapshot } from "./bindings/CompletionSnapshot"
+import type { ConsoleDraft } from "./bindings/ConsoleDraft"
+import type { ConsoleMessage } from "./bindings/ConsoleMessage"
+import type { HistoryEntry } from "./bindings/HistoryEntry"
 import type { ConnectionConfig } from "./bindings/ConnectionConfig"
 import type { CoreError } from "./bindings/CoreError"
 import type { ErrorKind } from "./bindings/ErrorKind"
@@ -50,6 +54,37 @@ export const api = {
   connect: (id: string, password: string | null) => call<ServerInfo>("connections_connect", { id, password }),
   disconnect: (id: string) => call<void>("connections_disconnect", { id }),
   catalogChildren: (id: string, path: string[]) => call<MetaNode[]>("catalog_children", { id, path }),
+  completion: (id: string, database: string) =>
+    call<CompletionSnapshot>("catalog_completion", { id, database }),
+  runQuery: (request: RunQuery, onMessage: (message: ConsoleMessage) => void) => {
+    const channel = new Channel<unknown>()
+    channel.onmessage = (data) => onMessage(decodeMessage(data))
+    return call<string>("query_run", { ...request, onEvent: channel })
+  },
+  cancelQuery: (tabId: string) => call<boolean>("query_cancel", { tabId }),
+  closeConsole: (tabId: string) => call<void>("console_close", { tabId }),
+  saveDraft: (draft: ConsoleDraft) => call<void>("console_save_draft", { draft }),
+  listDrafts: () => call<ConsoleDraft[]>("console_list_drafts"),
+  history: (filter: string, limit: number) => call<HistoryEntry[]>("history_list", { filter, limit }),
+  clearHistory: () => call<void>("history_clear"),
+}
+
+export type RunQuery = {
+  tabId: string
+  connectionId: string
+  database: string
+  sql: string
+  maxRows: number | null
+}
+
+const decoder = new TextDecoder()
+
+export function decodeMessage(data: unknown): ConsoleMessage {
+  if (data instanceof ArrayBuffer) return JSON.parse(decoder.decode(data)) as ConsoleMessage
+  if (ArrayBuffer.isView(data)) return JSON.parse(decoder.decode(data)) as ConsoleMessage
+  if (Array.isArray(data))
+    return JSON.parse(decoder.decode(new Uint8Array(data as number[]))) as ConsoleMessage
+  return data as ConsoleMessage
 }
 
 export type Api = typeof api

@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use async_trait::async_trait;
 use databuntu_core::{
-    ColumnMeta, CoreResult, ExecuteOptions, QueryEvent, RowBatch, Session, StatementDone,
+    ColumnMeta, CoreResult, ExecuteOptions, QueryEvent, RowBatch, Session, StatementDone, TxStatus,
 };
 use futures_util::StreamExt;
 use tokio::sync::mpsc;
@@ -16,6 +16,8 @@ use crate::errors::{map_error, sql_info};
 use crate::values::to_cell;
 
 pub const ROWS_PER_BATCH: usize = 1000;
+const PROBE_SAVEPOINT: &str = "savepoint databuntu_tx_probe";
+const PROBE_RELEASE: &str = "release savepoint databuntu_tx_probe";
 
 pub struct PgSession {
     pub(crate) client: Client,
@@ -34,6 +36,10 @@ impl std::fmt::Debug for PgSession {
 }
 
 impl PgSession {
+    pub fn is_closed(&self) -> bool {
+        self.client.is_closed()
+    }
+
     pub(crate) async fn start(
         client: Client,
         tls: MakeRustlsConnect,
@@ -75,6 +81,7 @@ struct Run<'a> {
     sink: mpsc::Sender<QueryEvent>,
     cancel: CancellationToken,
     max_rows: u64,
+    cancel_on_limit: bool,
     cancel_reason: CancelReason,
     started: Instant,
     returns_rows: bool,
@@ -172,7 +179,9 @@ impl Run<'_> {
                 if let Flow::Stop = self.deliver(done).await {
                     return Flow::Stop;
                 }
-                self.request_cancel(CancelReason::RowLimit).await;
+                if self.cancel_on_limit {
+                    self.request_cancel(CancelReason::RowLimit).await;
+                }
                 Flow::Continue
             }
             SimpleQueryMessage::Row(row) => {
@@ -218,6 +227,25 @@ impl Session for PgSession {
         &self.database
     }
 
+    async fn transaction_status(&self) -> CoreResult<TxStatus> {
+        match self.client.simple_query(PROBE_SAVEPOINT).await {
+            Ok(_) => {
+                self.client
+                    .simple_query(PROBE_RELEASE)
+                    .await
+                    .map_err(map_error)?;
+                Ok(TxStatus::InTransaction)
+            }
+            Err(err) if err.code() == Some(&SqlState::NO_ACTIVE_SQL_TRANSACTION) => {
+                Ok(TxStatus::Idle)
+            }
+            Err(err) if err.code() == Some(&SqlState::IN_FAILED_SQL_TRANSACTION) => {
+                Ok(TxStatus::Failed)
+            }
+            Err(err) => Err(map_error(err)),
+        }
+    }
+
     async fn execute(
         &self,
         sql: &str,
@@ -231,6 +259,7 @@ impl Session for PgSession {
             sink: sink.clone(),
             cancel: cancel.clone(),
             max_rows: options.max_rows,
+            cancel_on_limit: options.cancel_on_limit,
             cancel_reason: CancelReason::None,
             started: Instant::now(),
             returns_rows: false,

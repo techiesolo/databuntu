@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 use crate::config::ConnectionConfig;
 use crate::error::CoreResult;
 use crate::meta::{CompletionSnapshot, MetaNode};
-use crate::result::{ExecuteOptions, QueryEvent};
+use crate::result::{ExecuteOptions, QueryEvent, TxStatus};
 
 #[async_trait]
 pub trait Driver: Send + Sync {
@@ -29,6 +29,8 @@ pub trait Session: Catalog {
     fn server_version(&self) -> &str;
 
     fn database(&self) -> &str;
+
+    async fn transaction_status(&self) -> CoreResult<TxStatus>;
 
     async fn execute(
         &self,

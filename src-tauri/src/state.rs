@@ -3,12 +3,16 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use databuntu_core::{
-    ConnectionConfig, ConnectionStore, CoreError, CoreResult, ErrorKind, FallbackStore, SecretStore,
+    ConnectionConfig, ConnectionStore, CoreError, CoreResult, ErrorKind, FallbackStore,
+    HistoryStore, SecretStore,
 };
 use databuntu_postgres::{PgDriver, PgSession};
 use secrecy::SecretString;
 use tokio::sync::Mutex;
 use uuid::Uuid;
+
+use crate::console::Consoles;
+use crate::drafts::DraftStore;
 
 struct LiveConnection {
     config: ConnectionConfig,
@@ -18,10 +22,24 @@ struct LiveConnection {
 
 pub struct AppState {
     pub connections: ConnectionStore,
+    pub history: HistoryStore,
+    pub drafts: DraftStore,
+    pub consoles: Consoles,
     secrets: Arc<FallbackStore>,
     live: Mutex<HashMap<Uuid, LiveConnection>>,
     disconnects: Mutex<HashMap<Uuid, u64>>,
     startup_notice: Option<String>,
+}
+
+pub fn data_dir() -> CoreResult<PathBuf> {
+    dirs::data_dir()
+        .map(|dir| dir.join(databuntu_core::APP_NAME))
+        .ok_or_else(|| {
+            CoreError::new(
+                ErrorKind::Internal,
+                "cannot determine the user data directory",
+            )
+        })
 }
 
 pub fn connections_file() -> CoreResult<PathBuf> {
@@ -47,7 +65,12 @@ fn join_error(err: tokio::task::JoinError) -> CoreError {
 }
 
 impl AppState {
-    pub fn new(connections: ConnectionStore, secrets: Box<dyn SecretStore>) -> Self {
+    pub fn new(
+        connections: ConnectionStore,
+        secrets: Box<dyn SecretStore>,
+        data_dir: impl Into<PathBuf>,
+    ) -> Self {
+        let data_dir = data_dir.into();
         let startup_notice = match connections.load() {
             Ok(outcome) => outcome.recovered_from.map(|backup| {
                 format!(
@@ -59,6 +82,9 @@ impl AppState {
         };
         Self {
             connections,
+            history: HistoryStore::new(data_dir.join("history.jsonl")),
+            drafts: DraftStore::new(data_dir.join("consoles")),
+            consoles: Consoles::default(),
             secrets: Arc::new(FallbackStore::new(secrets)),
             live: Mutex::new(HashMap::new()),
             disconnects: Mutex::new(HashMap::new()),
@@ -152,7 +178,24 @@ impl AppState {
 
     pub async fn disconnect(&self, id: Uuid) -> bool {
         *self.disconnects.lock().await.entry(id).or_insert(0) += 1;
+        self.consoles.close_connection(id).await;
         self.live.lock().await.remove(&id).is_some()
+    }
+
+    pub async fn open_console_session(&self, id: Uuid, database: &str) -> CoreResult<PgSession> {
+        let (config, password) = {
+            let live = self.live.lock().await;
+            let conn = live.get(&id).ok_or_else(|| {
+                CoreError::new(
+                    ErrorKind::NotFound,
+                    "connect to this connection before running queries",
+                )
+            })?;
+            let mut config = conn.config.clone();
+            config.database = database.to_owned();
+            (config, conn.password.clone())
+        };
+        Self::open_session(&config, password).await
     }
 
     pub async fn is_live(&self, id: Uuid) -> bool {

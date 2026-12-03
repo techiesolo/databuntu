@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use std::time::Instant;
 
 use databuntu_core::{ConnectionConfig, CoreResult, Session};
@@ -41,13 +43,15 @@ fn elapsed_ms(started: Instant) -> u64 {
 }
 
 #[tauri::command]
-pub async fn connections_list(state: State<'_, AppState>) -> CoreResult<Vec<ConnectionConfig>> {
+pub async fn connections_list(
+    state: State<'_, Arc<AppState>>,
+) -> CoreResult<Vec<ConnectionConfig>> {
     state.connections.list()
 }
 
 #[tauri::command]
 pub async fn connections_save(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     config: ConnectionConfig,
     password: Option<String>,
     save_password: bool,
@@ -75,7 +79,7 @@ pub async fn save(
 }
 
 #[tauri::command]
-pub async fn connections_delete(state: State<'_, AppState>, id: Uuid) -> CoreResult<()> {
+pub async fn connections_delete(state: State<'_, Arc<AppState>>, id: Uuid) -> CoreResult<()> {
     delete(&state, id).await
 }
 
@@ -87,7 +91,7 @@ pub async fn delete(state: &AppState, id: Uuid) -> CoreResult<()> {
 
 #[tauri::command]
 pub async fn connections_test(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     config: ConnectionConfig,
     password: Option<String>,
 ) -> CoreResult<ServerInfo> {
@@ -105,7 +109,7 @@ pub async fn connections_test(
 
 #[tauri::command]
 pub async fn connections_connect(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     id: Uuid,
     password: Option<String>,
 ) -> CoreResult<ServerInfo> {
@@ -118,7 +122,7 @@ pub async fn connections_connect(
 }
 
 #[tauri::command]
-pub async fn connections_disconnect(state: State<'_, AppState>, id: Uuid) -> CoreResult<()> {
+pub async fn connections_disconnect(state: State<'_, Arc<AppState>>, id: Uuid) -> CoreResult<()> {
     state.disconnect(id).await;
     Ok(())
 }

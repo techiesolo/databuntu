@@ -1,4 +1,6 @@
-use databuntu_core::{Catalog, CoreResult, MetaNode};
+use std::sync::Arc;
+
+use databuntu_core::{Catalog, CompletionSnapshot, CoreResult, MetaNode};
 use tauri::State;
 use uuid::Uuid;
 
@@ -6,7 +8,7 @@ use crate::state::AppState;
 
 #[tauri::command]
 pub async fn catalog_children(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     id: Uuid,
     path: Vec<String>,
 ) -> CoreResult<Vec<MetaNode>> {
@@ -31,4 +33,17 @@ pub async fn children(state: &AppState, id: Uuid, path: &[String]) -> CoreResult
             session.children(path).await
         }
     }
+}
+
+#[tauri::command]
+pub async fn catalog_completion(
+    state: State<'_, Arc<AppState>>,
+    id: Uuid,
+    database: String,
+) -> CoreResult<CompletionSnapshot> {
+    state
+        .session_for(id, Some(&database))
+        .await?
+        .completion_snapshot()
+        .await
 }

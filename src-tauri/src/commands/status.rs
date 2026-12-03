@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use serde::Serialize;
 use tauri::State;
 use uuid::Uuid;
@@ -13,7 +15,7 @@ pub struct AppStatus {
 }
 
 #[tauri::command]
-pub async fn app_status(state: State<'_, AppState>) -> Result<AppStatus, ()> {
+pub async fn app_status(state: State<'_, Arc<AppState>>) -> Result<AppStatus, ()> {
     if let Err(err) = state.load_secret(Uuid::nil()).await {
         tracing::warn!(error = %err, "secret storage probe failed");
     }

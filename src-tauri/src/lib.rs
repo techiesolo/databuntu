@@ -1,14 +1,18 @@
 mod commands;
+mod console;
+mod drafts;
 #[cfg(all(test, feature = "integration"))]
 mod integration_tests;
 mod secrets_keyring;
 mod state;
 
+use std::sync::Arc;
+
 use databuntu_core::ConnectionStore;
 use tauri::Manager;
 
 use crate::secrets_keyring::KeyringStore;
-use crate::state::{AppState, connections_file};
+use crate::state::{AppState, connections_file, data_dir};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -22,11 +26,11 @@ pub fn run() {
                 )?;
             }
             let store = ConnectionStore::new(connections_file()?);
-            let state = AppState::new(store, Box::new(KeyringStore::system()));
+            let state = AppState::new(store, Box::new(KeyringStore::system()), data_dir()?);
             if let Some(notice) = state.startup_notice() {
                 log::warn!("{notice}");
             }
-            app.manage(state);
+            app.manage(Arc::new(state));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -39,6 +43,14 @@ pub fn run() {
             commands::connections::connections_connect,
             commands::connections::connections_disconnect,
             commands::catalog::catalog_children,
+            commands::catalog::catalog_completion,
+            commands::console::query_run,
+            commands::console::query_cancel,
+            commands::console::console_close,
+            commands::console::console_save_draft,
+            commands::console::console_list_drafts,
+            commands::console::history_list,
+            commands::console::history_clear,
         ])
         .run(tauri::generate_context!())
         .expect("error while running databuntu");

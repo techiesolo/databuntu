@@ -1,12 +1,17 @@
 import { Moon02Icon, PlusSignIcon, Sun03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useDefaultLayout } from "react-resizable-panels"
 import { Button } from "@/components/ui/button"
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useTheme } from "@/components/theme-context"
 import type { ConnectionConfig } from "@/lib/bindings/ConnectionConfig"
 import { ConnectionDialog } from "@/features/connections/ConnectionDialog"
+import { useConnections } from "@/features/connections/connections-context"
+import { useConsoles } from "@/features/console/consoles-context"
+import { Workspace } from "@/features/console/Workspace"
+import { HistoryPanel } from "@/features/history/HistoryPanel"
 import { SchemaTree } from "@/features/explorer/SchemaTree"
 import { StatusBar } from "./StatusBar"
 
@@ -17,6 +22,26 @@ export function Shell() {
   const [dialog, setDialog] = useState<DialogState>({ open: false })
   const [activeConnection, setActiveConnection] = useState<string | null>(null)
   const layout = useDefaultLayout({ id: "databuntu-main-layout", panelIds: ["explorer", "workspace"] })
+  const { connections } = useConnections()
+  const consoles = useConsoles()
+  const activeConsole = consoles.tabs.find((t) => t.id === consoles.activeId)
+  const consoleTarget = activeConnection ?? activeConsole?.connectionId ?? null
+
+  const newConsole = useCallback(() => {
+    const connection = connections.find((c) => c.id === consoleTarget)
+    if (connection) consoles.open(connection.id, connection.database)
+  }, [connections, consoleTarget, consoles])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "n") {
+        event.preventDefault()
+        newConsole()
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [newConsole])
 
   return (
     <div className="flex h-full flex-col">
@@ -25,6 +50,15 @@ export function Shell() {
         <Button size="sm" variant="ghost" onClick={() => setDialog({ open: true })}>
           <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
           New connection
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={consoleTarget === null}
+          title="New console (Ctrl+Shift+N)"
+          onClick={newConsole}
+        >
+          New console
         </Button>
         <Button
           className="ml-auto"
@@ -43,16 +77,30 @@ export function Shell() {
         onLayoutChanged={layout.onLayoutChanged}
       >
         <ResizablePanel id="explorer" defaultSize="22" minSize="12" collapsible>
-          <SchemaTree
-            onEditConnection={(connection) => setDialog({ open: true, initial: connection })}
-            onSelectConnection={setActiveConnection}
-          />
+          <Tabs defaultValue="explorer" className="flex h-full min-h-0 flex-col gap-0">
+            <TabsList className="h-7 w-full justify-start rounded-none border-b bg-transparent p-0">
+              <TabsTrigger value="explorer" className="h-6 flex-none px-3">
+                Explorer
+              </TabsTrigger>
+              <TabsTrigger value="history" className="h-6 flex-none px-3">
+                History
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="explorer" className="min-h-0 flex-1">
+              <SchemaTree
+                onEditConnection={(connection) => setDialog({ open: true, initial: connection })}
+                onSelectConnection={setActiveConnection}
+                onNewConsole={consoles.open}
+              />
+            </TabsContent>
+            <TabsContent value="history" className="min-h-0 flex-1">
+              <HistoryPanel />
+            </TabsContent>
+          </Tabs>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel id="workspace" minSize="30">
-          <div className="flex h-full items-center justify-center text-muted-foreground">
-            Select a connection in the explorer.
-          </div>
+          <Workspace />
         </ResizablePanel>
       </ResizablePanelGroup>
       <StatusBar connectionId={activeConnection} />

@@ -98,7 +98,7 @@ lib/ipc.ts (typed invoke + error)           connections: RwLock<HashMap<ConnId, 
 - [x] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
 - [x] `cargo test --workspace` exits 0 (config_store: file thiếu, file hỏng → backup, quyền 0600; MemoryStore; fallback khi store lỗi)
 - [x] `DATABUNTU_TEST_PG17_URL=… cargo test -p databuntu --features integration` exits 0 (connect → catalog_children 3 cấp → disconnect)
-- [ ] `pnpm lint && pnpm typecheck` exits 0; `pnpm bindings && git status --porcelain src/lib/bindings` rỗng (bindings không lệch)
+- [x] `pnpm lint && pnpm typecheck` exits 0; `pnpm bindings && git status --porcelain src/lib/bindings` rỗng (bindings không lệch)
 - [x] `pnpm test` exits 0, ≥10 passing
 - [ ] Thủ công (người dùng xác nhận): tạo connection tới PG17 compose, Test hiện version, Save, kết nối, mở cây tới cột của `app.big_table`; `secret-tool search service databuntu` thấy entry; xoá connection → entry biến mất; `stat -c %a ~/.config/databuntu/connections.json` in `600`
 

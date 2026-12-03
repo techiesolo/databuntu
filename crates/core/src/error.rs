@@ -13,6 +13,7 @@ pub enum ErrorKind {
     SecretStorageUnavailable,
     Sql,
     NotFound,
+    Busy,
     Internal,
 }
 

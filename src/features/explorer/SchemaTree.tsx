@@ -28,6 +28,7 @@ import type { ConnectionConfig } from "@/lib/bindings/ConnectionConfig"
 import { api, errorMessage, IpcError, needsPassword } from "@/lib/ipc"
 import { useConnections } from "@/features/connections/connections-context"
 import { PasswordPrompt } from "@/features/connections/PasswordPrompt"
+import { openTransactionTabs, useOptionalConsoles } from "@/features/console/consoles-context"
 import {
   connectionKey,
   descendantKeys,
@@ -60,12 +61,19 @@ const ICONS: Partial<Record<RowKind, IconSvgElement>> = {
 type Props = {
   onEditConnection: (connection: ConnectionConfig) => void
   onSelectConnection?: (connectionId: string) => void
+  onNewConsole?: (connectionId: string, database: string, sql?: string) => void
 }
 
 type Prompt = { connection: ConnectionConfig; error: string | null }
 
-export function SchemaTree({ onEditConnection, onSelectConnection }: Props) {
+function consoleSqlFor(row: Row): string {
+  const selectable = row.kind === "table" || row.kind === "view" || row.kind === "materialized_view"
+  return selectable ? `select *\nfrom ${qualifiedName(row)}\nlimit 100;\n` : ""
+}
+
+export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole }: Props) {
   const { connections, status, connect, disconnect, remove, save } = useConnections()
+  const consoles = useOptionalConsoles()
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const [children, setChildren] = useState<Map<string, ChildState>>(() => new Map())
   const [filter, setFilter] = useState("")
@@ -193,6 +201,15 @@ export function SchemaTree({ onEditConnection, onSelectConnection }: Props) {
   )
 
   const closeConnection = async (connectionId: string) => {
+    const pending = openTransactionTabs(consoles, connectionId)
+    if (
+      pending.length > 0 &&
+      !window.confirm(
+        `${pending.map((t) => t.title).join(", ")} ${pending.length === 1 ? "has" : "have"} an open transaction. Disconnect and roll back?`,
+      )
+    ) {
+      return
+    }
     await disconnect(connectionId)
     forget(connectionId)
   }
@@ -358,6 +375,12 @@ export function SchemaTree({ onEditConnection, onSelectConnection }: Props) {
                         Refresh
                       </ContextMenuItem>
                       <ContextMenuSeparator />
+                      <ContextMenuItem
+                        disabled={!onNewConsole}
+                        onSelect={() => onNewConsole?.(connection.id, connection.database)}
+                      >
+                        New console
+                      </ContextMenuItem>
                       <ContextMenuItem onSelect={() => onEditConnection(connection)}>Edit…</ContextMenuItem>
                       <ContextMenuItem
                         variant="destructive"
@@ -375,12 +398,19 @@ export function SchemaTree({ onEditConnection, onSelectConnection }: Props) {
                       <ContextMenuItem onSelect={() => copy(qualifiedName(row))}>
                         Copy qualified name
                       </ContextMenuItem>
-                      {(row.kind === "table" || row.kind === "view" || row.kind === "materialized_view") && (
+                      {row.path.length > 0 && (
                         <>
                           <ContextMenuSeparator />
-                          <ContextMenuItem disabled>Open data</ContextMenuItem>
-                          <ContextMenuItem disabled>New console</ContextMenuItem>
+                          <ContextMenuItem
+                            disabled={!onNewConsole}
+                            onSelect={() => onNewConsole?.(row.connectionId, row.path[0], consoleSqlFor(row))}
+                          >
+                            New console
+                          </ContextMenuItem>
                         </>
+                      )}
+                      {(row.kind === "table" || row.kind === "view" || row.kind === "materialized_view") && (
+                        <ContextMenuItem disabled>Open data</ContextMenuItem>
                       )}
                     </>
                   )}

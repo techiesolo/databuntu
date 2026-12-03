@@ -18,7 +18,14 @@ import type { ConnectionConfig } from "@/lib/bindings/ConnectionConfig"
 import type { SslMode } from "@/lib/bindings/SslMode"
 import { api, errorMessage } from "@/lib/ipc"
 import { useConnections } from "./connections-context"
-import { isInsecureRemote, newConnection, validateConnection, type FieldErrors } from "./validation"
+import { openTransactionTabs, useOptionalConsoles } from "@/features/console/consoles-context"
+import {
+  isInsecureRemote,
+  newConnection,
+  sameTarget,
+  validateConnection,
+  type FieldErrors,
+} from "./validation"
 
 type Props = {
   open: boolean
@@ -48,6 +55,7 @@ export function ConnectionDialog({ open, onOpenChange, initial }: Props) {
 
 function ConnectionForm({ initial, onDone }: { initial?: ConnectionConfig; onDone: () => void }) {
   const { save, secretStorageAvailable } = useConnections()
+  const consoles = useOptionalConsoles()
   const [config, setConfig] = useState<ConnectionConfig>(() => initial ?? newConnection())
   const [password, setPassword] = useState("")
   const [savePassword, setSavePassword] = useState(true)
@@ -97,6 +105,15 @@ function ConnectionForm({ initial, onDone }: { initial?: ConnectionConfig; onDon
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (!validated()) return
+    const pending = initial && !sameTarget(initial, config) ? openTransactionTabs(consoles, config.id) : []
+    if (
+      pending.length > 0 &&
+      !window.confirm(
+        "Changing the connection target closes its sessions and rolls back open transactions. Continue?",
+      )
+    ) {
+      return
+    }
     setSaving(true)
     try {
       await save(config, password === "" ? null : password, savePassword)
