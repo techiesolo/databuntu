@@ -27,11 +27,11 @@ pub fn map_error(err: tokio_postgres::Error) -> CoreError {
         };
         return CoreError::from_sql(kind, info);
     }
-    let kind = transport_kind(&err);
-    CoreError::new(kind, describe(&err))
+    let message = describe(&err);
+    CoreError::new(transport_kind(&err, &message), message)
 }
 
-fn transport_kind(err: &tokio_postgres::Error) -> ErrorKind {
+fn transport_kind(err: &tokio_postgres::Error, message: &str) -> ErrorKind {
     let mut source: Option<&(dyn StdError + 'static)> = err.source();
     while let Some(current) = source {
         if current.downcast_ref::<rustls::Error>().is_some() {
@@ -51,13 +51,21 @@ fn transport_kind(err: &tokio_postgres::Error) -> ErrorKind {
         }
         source = current.source();
     }
-    let text = err.to_string().to_lowercase();
+    classify_message(message)
+}
+
+fn classify_message(message: &str) -> ErrorKind {
+    let text = message.to_lowercase();
     if text.contains("timeout") || text.contains("timed out") {
         ErrorKind::Timeout
     } else if text.contains("tls") || text.contains("ssl") {
         ErrorKind::Tls
     } else if text.contains("password") || text.contains("authentication") {
         ErrorKind::Auth
+    } else if text.starts_with("invalid configuration")
+        || text.starts_with("invalid connection string")
+    {
+        ErrorKind::InvalidConfig
     } else {
         ErrorKind::Network
     }
@@ -75,4 +83,35 @@ fn describe(err: &tokio_postgres::Error) -> String {
         source = current.source();
     }
     message
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn missing_password_is_an_auth_problem() {
+        assert_eq!(
+            classify_message("invalid configuration: password missing"),
+            ErrorKind::Auth
+        );
+    }
+
+    #[test]
+    fn other_configuration_errors_are_invalid_config() {
+        assert_eq!(
+            classify_message("invalid configuration: host missing"),
+            ErrorKind::InvalidConfig
+        );
+    }
+
+    #[test]
+    fn tls_and_timeout_messages_are_recognised() {
+        assert_eq!(
+            classify_message("error performing TLS handshake: x"),
+            ErrorKind::Tls
+        );
+        assert_eq!(classify_message("connection timed out"), ErrorKind::Timeout);
+        assert_eq!(classify_message("unexpected EOF"), ErrorKind::Network);
+    }
 }

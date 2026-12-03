@@ -9,12 +9,14 @@ pub const DEFAULT_POSTGRES_PORT: u16 = 5432;
 pub const DEFAULT_CONNECT_TIMEOUT_S: u32 = 10;
 const MAX_CONNECT_TIMEOUT_S: u32 = 300;
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum DriverKind {
     Postgres,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum SslMode {
@@ -39,6 +41,7 @@ impl SslMode {
     }
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConnectionConfig {
     pub id: Uuid,
@@ -76,6 +79,16 @@ impl ConnectionConfig {
             ssl_mode: SslMode::default(),
             connect_timeout_s: DEFAULT_CONNECT_TIMEOUT_S,
         }
+    }
+
+    pub fn same_target(&self, other: &Self) -> bool {
+        self.driver == other.driver
+            && self.host == other.host
+            && self.port == other.port
+            && self.database == other.database
+            && self.user == other.user
+            && self.ssl_mode == other.ssl_mode
+            && self.connect_timeout_s == other.connect_timeout_s
     }
 
     pub fn validate(&self) -> CoreResult<()> {
@@ -335,6 +348,17 @@ mod tests {
         assert!(json.contains(r#""ssl_mode":"prefer""#));
         let back: ConnectionConfig = serde_json::from_str(&json).expect("deserialize");
         assert_eq!(back, config);
+    }
+
+    #[test]
+    fn same_target_ignores_only_the_display_name() {
+        let a = ConnectionConfig::postgres("a", "h", 5432, "d", "u");
+        let mut renamed = a.clone();
+        renamed.name = "b".into();
+        assert!(a.same_target(&renamed));
+        let mut moved = a.clone();
+        moved.host = "other".into();
+        assert!(!a.same_target(&moved));
     }
 
     #[test]

@@ -24,6 +24,15 @@ pub struct PgSession {
     database: String,
 }
 
+impl std::fmt::Debug for PgSession {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PgSession")
+            .field("database", &self.database)
+            .field("server_version", &self.server_version)
+            .finish_non_exhaustive()
+    }
+}
+
 impl PgSession {
     pub(crate) async fn start(
         client: Client,

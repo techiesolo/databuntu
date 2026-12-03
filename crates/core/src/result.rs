@@ -4,8 +4,10 @@ use crate::error::SqlErrorInfo;
 
 pub const DEFAULT_MAX_ROWS: u64 = 100_000;
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExecuteOptions {
+    #[cfg_attr(feature = "ts-rs", ts(type = "number"))]
     pub max_rows: u64,
 }
 
@@ -17,12 +19,14 @@ impl Default for ExecuteOptions {
     }
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ColumnMeta {
     pub name: String,
     pub type_name: Option<String>,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum Cell {
@@ -31,19 +35,24 @@ pub enum Cell {
     Truncated { prefix: String, total_len: usize },
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RowBatch {
     pub rows: Vec<Vec<Cell>>,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StatementDone {
     pub returns_rows: bool,
+    #[cfg_attr(feature = "ts-rs", ts(type = "number"))]
     pub rows: u64,
     pub limited: bool,
+    #[cfg_attr(feature = "ts-rs", ts(type = "number"))]
     pub elapsed_ms: u64,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum QueryEvent {

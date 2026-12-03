@@ -11,6 +11,7 @@ repository = "https://github.com/techiesolo/databuntu"
 
 [workspace.dependencies]
 databuntu-core = { path = "crates/core" }
+databuntu-postgres = { path = "crates/postgres" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

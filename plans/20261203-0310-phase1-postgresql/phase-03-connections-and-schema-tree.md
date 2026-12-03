@@ -8,8 +8,8 @@
 ## Overview
 - Date: 2026-12-03
 - Priority: high
-- Implementation status: pending
-- Review status: not-reviewed
+- Implementation status: done
+- Review status: reviewed; post-review fixes unreviewed
 - Description: Lớp app đầu tiên dùng được: lưu/sửa/xoá/test connection, mật khẩu vào Secret Service, kết nối/ngắt, shell IDE (explorer trái, vùng tab giữa, status bar), cây schema lazy ảo hoá.
 
 ## Key insights
@@ -52,7 +52,7 @@ lib/ipc.ts (typed invoke + error)           connections: RwLock<HashMap<ConnId, 
   - `connections_connect(id, password: Option<String>) -> {server_version}` — `NeedPassword` error nếu không có secret và không truyền password
   - `connections_disconnect(id)`
   - `catalog_children(id, path: Vec<String>) -> Vec<MetaNode>`
-- Kiểu TS sinh từ Rust bằng `specta`/`tauri-specta` → không viết tay type trùng lặp (dependency mới: tránh lệch contract giữa Rust và TS — lý do đủ vì contract nhiều và sẽ còn tăng).
+- Kiểu TS sinh từ Rust bằng `ts-rs` (thay `tauri-specta` vì bản này vẫn RC) vào `src/lib/bindings/`, qua `pnpm bindings`; CI báo lỗi nếu bindings lệch.
 
 ## Related code files
 | File | Role | Change |
@@ -63,7 +63,7 @@ lib/ipc.ts (typed invoke + error)           connections: RwLock<HashMap<ConnId, 
 | `src-tauri/src/{state,error}.rs` | AppState, IpcError | NEW |
 | `src-tauri/src/commands/{mod,connections,catalog}.rs` | commands | NEW |
 | `src-tauri/src/lib.rs` | đăng ký state/commands, export bindings specta | modify |
-| `src/lib/ipc.ts`, `src/lib/bindings.ts` (generated) | client IPC có kiểu | NEW |
+| `src/lib/ipc.ts`, `src/lib/bindings/*.ts` (ts-rs generated) | client IPC có kiểu | NEW |
 | `src/app/Shell.tsx`, `src/app/StatusBar.tsx` | layout | NEW |
 | `src/features/connections/{ConnectionDialog,ConnectionForm,useConnections}.tsx` | UI connection | NEW |
 | `src/features/explorer/{SchemaTree,TreeNode,useCatalog}.tsx` | cây schema | NEW |
@@ -84,22 +84,22 @@ lib/ipc.ts (typed invoke + error)           connections: RwLock<HashMap<ConnId, 
 12. Rust tests: config_store, secrets fallback (giả lập lỗi bằng store luôn trả lỗi), command connect/disconnect với PG thật (feature integration).
 
 ## Todo list
-- [ ] config_store + tests
-- [ ] SecretStore trait + MemoryStore + KeyringStore + fallback
-- [ ] AppState, IpcError
-- [ ] Commands connections/catalog + specta bindings
-- [ ] ipc.ts typed wrapper
-- [ ] Shell layout + status bar
-- [ ] ConnectionDialog (URI, Test, Save)
-- [ ] SchemaTree ảo hoá + context menu + keyboard
-- [ ] Vitest + Rust tests
+- [x] config_store + tests
+- [x] SecretStore trait + MemoryStore + KeyringStore + fallback
+- [x] AppState, IpcError
+- [x] Commands connections/catalog + ts-rs bindings
+- [x] ipc.ts typed wrapper
+- [x] Shell layout + status bar
+- [x] ConnectionDialog (URI, Test, Save)
+- [x] SchemaTree ảo hoá + context menu + keyboard
+- [x] Vitest + Rust tests
 
 ## Success criteria
-- [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
-- [ ] `cargo test --workspace` exits 0 (config_store: file thiếu, file hỏng → backup, quyền 0600; MemoryStore; fallback khi store lỗi)
-- [ ] `DATABUNTU_TEST_PG17_URL=… cargo test -p databuntu --features integration` exits 0 (connect → catalog_children 3 cấp → disconnect)
-- [ ] `pnpm lint && pnpm typecheck` exits 0; `git diff --exit-code src/lib/bindings.ts` sau `pnpm tauri build --debug --no-bundle` (bindings không lệch)
-- [ ] `pnpm test` exits 0, ≥10 passing
+- [x] `cargo clippy --workspace --all-targets --all-features -- -D warnings` exits 0
+- [x] `cargo test --workspace` exits 0 (config_store: file thiếu, file hỏng → backup, quyền 0600; MemoryStore; fallback khi store lỗi)
+- [x] `DATABUNTU_TEST_PG17_URL=… cargo test -p databuntu --features integration` exits 0 (connect → catalog_children 3 cấp → disconnect)
+- [ ] `pnpm lint && pnpm typecheck` exits 0; `pnpm bindings && git status --porcelain src/lib/bindings` rỗng (bindings không lệch)
+- [x] `pnpm test` exits 0, ≥10 passing
 - [ ] Thủ công (người dùng xác nhận): tạo connection tới PG17 compose, Test hiện version, Save, kết nối, mở cây tới cột của `app.big_table`; `secret-tool search service databuntu` thấy entry; xoá connection → entry biến mất; `stat -c %a ~/.config/databuntu/connections.json` in `600`
 
 ## Risk assessment

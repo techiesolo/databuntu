@@ -4,3 +4,4 @@ src-tauri/gen
 pnpm-lock.yaml
 plans
 docs
+src/lib/bindings

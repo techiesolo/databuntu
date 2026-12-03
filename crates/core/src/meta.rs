@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MetaKind {
@@ -16,6 +17,7 @@ pub enum MetaKind {
     Key,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MetaNode {
     pub path: Vec<String>,
@@ -25,17 +27,20 @@ pub struct MetaNode {
     pub has_children: bool,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CompletionSnapshot {
     pub schemas: Vec<CompletionSchema>,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CompletionSchema {
     pub name: String,
     pub relations: Vec<CompletionRelation>,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CompletionRelation {
     pub name: String,
@@ -43,6 +48,7 @@ pub struct CompletionRelation {
     pub columns: Vec<CompletionColumn>,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CompletionColumn {
     pub name: String,

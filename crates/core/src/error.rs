@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ErrorKind {
@@ -8,11 +9,14 @@ pub enum ErrorKind {
     Network,
     Timeout,
     Tls,
+    PasswordRequired,
+    SecretStorageUnavailable,
     Sql,
     NotFound,
     Internal,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SqlErrorInfo {
     pub code: String,
@@ -22,6 +26,7 @@ pub struct SqlErrorInfo {
     pub position: Option<u32>,
 }
 
+#[cfg_attr(feature = "ts-rs", derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]
 #[error("{message}")]
 pub struct CoreError {
