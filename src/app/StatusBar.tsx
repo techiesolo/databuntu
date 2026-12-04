@@ -6,7 +6,7 @@ export function StatusBar({ connectionId }: { connectionId: string | null }) {
   const live = connectionId ? status[connectionId] : undefined
 
   return (
-    <footer className="flex h-6 items-center gap-3 border-t px-2 text-xs text-muted-foreground">
+    <footer className="flex h-8 items-center gap-3 border-t px-2 text-xs text-muted-foreground">
       {connection ? (
         <span>
           {connection.name} · {connection.user}@{connection.host}:{connection.port}/{connection.database}

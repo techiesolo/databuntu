@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { ThemeProvider } from "@/components/theme-provider"
+import { UiScaleProvider } from "@/components/ui-scale-provider"
 import { useConnections } from "@/features/connections/connections-context"
 import { ConnectionsProvider } from "@/features/connections/ConnectionsProvider"
 import { ConsolesProvider } from "@/features/console/ConsolesProvider"
@@ -17,12 +18,18 @@ function OpenTabs() {
 function renderPalette(onNewConnection = vi.fn()) {
   render(
     <ThemeProvider>
-      <ConnectionsProvider>
-        <ConsolesProvider>
-          <CommandPalette onNewConnection={onNewConnection} onNewConsole={() => {}} canOpenConsole={false} />
-          <OpenTabs />
-        </ConsolesProvider>
-      </ConnectionsProvider>
+      <UiScaleProvider>
+        <ConnectionsProvider>
+          <ConsolesProvider>
+            <CommandPalette
+              onNewConnection={onNewConnection}
+              onNewConsole={() => {}}
+              canOpenConsole={false}
+            />
+            <OpenTabs />
+          </ConsolesProvider>
+        </ConnectionsProvider>
+      </UiScaleProvider>
     </ThemeProvider>,
   )
   return onNewConnection
@@ -90,12 +97,14 @@ describe("CommandPalette", () => {
     txDraft = true
     render(
       <ThemeProvider>
-        <ConnectionsProvider>
-          <ConsolesProvider>
-            <CommandPalette onNewConnection={() => {}} onNewConsole={() => {}} canOpenConsole={false} />
-            <MarkTransaction />
-          </ConsolesProvider>
-        </ConnectionsProvider>
+        <UiScaleProvider>
+          <ConnectionsProvider>
+            <ConsolesProvider>
+              <CommandPalette onNewConnection={() => {}} onNewConsole={() => {}} canOpenConsole={false} />
+              <MarkTransaction />
+            </ConsolesProvider>
+          </ConnectionsProvider>
+        </UiScaleProvider>
       </ThemeProvider>,
     )
     openPalette()
@@ -111,12 +120,14 @@ describe("CommandPalette", () => {
     installIpc(handlers)
     render(
       <ThemeProvider>
-        <ConnectionsProvider>
-          <ConsolesProvider>
-            <CommandPalette onNewConnection={() => {}} onNewConsole={() => {}} canOpenConsole={false} />
-            <EpochProbe />
-          </ConsolesProvider>
-        </ConnectionsProvider>
+        <UiScaleProvider>
+          <ConnectionsProvider>
+            <ConsolesProvider>
+              <CommandPalette onNewConnection={() => {}} onNewConsole={() => {}} canOpenConsole={false} />
+              <EpochProbe />
+            </ConsolesProvider>
+          </ConnectionsProvider>
+        </UiScaleProvider>
       </ThemeProvider>,
     )
     openPalette()

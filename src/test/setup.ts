@@ -34,4 +34,5 @@ afterEach(() => {
   clearMocks()
   localStorage.clear()
   document.documentElement.className = ""
+  document.documentElement.removeAttribute("style")
 })

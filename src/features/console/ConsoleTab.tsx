@@ -109,7 +109,7 @@ export function ConsoleTab({ tab }: { tab: ConsoleTabInfo }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-1 border-b px-2 py-1 text-xs">
+      <div className="flex items-center gap-1.5 border-b px-2 py-1.5 text-xs">
         <Button
           size="sm"
           disabled={state.running || !editorView}

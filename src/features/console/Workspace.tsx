@@ -33,7 +33,7 @@ export function Workspace() {
             onKeyDown={(event) => event.key === "Enter" && activate(tab.id)}
             onAuxClick={(event) => event.button === 1 && void close(tab.id)}
             className={cn(
-              "flex cursor-default items-center gap-1 border-r px-2 py-1 whitespace-nowrap select-none",
+              "flex cursor-default items-center gap-1 border-r px-3 py-1.5 whitespace-nowrap select-none",
               tab.id === activeId ? "bg-background" : "text-muted-foreground hover:bg-muted",
             )}
           >

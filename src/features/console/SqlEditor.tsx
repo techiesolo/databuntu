@@ -81,7 +81,7 @@ export function SqlEditor({ value, onChange, schema, diagnostic, onRun, onCancel
 
   return (
     <CodeMirror
-      className="h-full text-[13px]"
+      className="h-full text-sm"
       height="100%"
       value={value}
       theme={resolvedTheme}

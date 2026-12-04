@@ -10,6 +10,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTheme } from "@/components/theme-context"
 import { gridTheme } from "@/components/result-grid/grid-theme"
+import { useUiScale } from "@/components/ui-scale-context"
 import type { Cell } from "@/lib/bindings/Cell"
 import type { ColumnMeta } from "@/lib/bindings/ColumnMeta"
 import { cellText } from "@/features/console/results"
@@ -23,12 +24,13 @@ export type ResultGridProps = {
 
 export function ResultGrid({ columns, rowCount, getRow, version }: ResultGridProps) {
   const { resolvedTheme } = useTheme()
-  const [theme, setTheme] = useState<Partial<Theme>>(gridTheme)
+  const { factor, px } = useUiScale()
+  const [theme, setTheme] = useState<Partial<Theme>>(() => gridTheme(factor))
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setTheme(gridTheme()))
+    const frame = requestAnimationFrame(() => setTheme(gridTheme(factor)))
     return () => cancelAnimationFrame(frame)
-  }, [resolvedTheme])
+  }, [resolvedTheme, factor])
 
   const nullTheme = useMemo(() => ({ textDark: theme.textLight }), [theme])
 
@@ -37,9 +39,9 @@ export function ResultGrid({ columns, rowCount, getRow, version }: ResultGridPro
       columns.map((column, index) => ({
         id: `${index}`,
         title: column.name,
-        width: Math.min(320, Math.max(80, column.name.length * 9 + 24)),
+        width: Math.min(px(360), Math.max(px(90), (column.name.length * 9 + 24) * factor)),
       })),
-    [columns],
+    [columns, factor, px],
   )
 
   const getCellContent = useCallback(
@@ -74,8 +76,8 @@ export function ResultGrid({ columns, rowCount, getRow, version }: ResultGridPro
       rowMarkers="number"
       smoothScrollX
       smoothScrollY
-      rowHeight={22}
-      headerHeight={26}
+      rowHeight={px(28)}
+      headerHeight={px(32)}
     />
   )
 }

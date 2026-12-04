@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { ThemeProvider } from "@/components/theme-provider"
+import { UiScaleProvider } from "@/components/ui-scale-provider"
 import type { ConnectionConfig } from "@/lib/bindings/ConnectionConfig"
 import { installIpc, sampleConnection } from "@/test/ipc-mock"
 import { ConnectionDialog } from "./ConnectionDialog"
@@ -10,9 +11,11 @@ import { ConnectionsProvider } from "./ConnectionsProvider"
 function renderDialog(initial?: ConnectionConfig) {
   return render(
     <ThemeProvider>
-      <ConnectionsProvider>
-        <ConnectionDialog open initial={initial} onOpenChange={() => {}} />
-      </ConnectionsProvider>
+      <UiScaleProvider>
+        <ConnectionsProvider>
+          <ConnectionDialog open initial={initial} onOpenChange={() => {}} />
+        </ConnectionsProvider>
+      </UiScaleProvider>
     </ThemeProvider>,
   )
 }

@@ -46,7 +46,7 @@ export function Shell() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-1 border-b px-2 py-1">
+      <header className="flex items-center gap-1 border-b px-2 py-1.5">
         <span className="mr-2 font-semibold">Databuntu</span>
         <Button size="sm" variant="ghost" onClick={() => setDialog({ open: true })}>
           <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
@@ -80,10 +80,10 @@ export function Shell() {
         <ResizablePanel id="explorer" defaultSize="22" minSize="12" collapsible>
           <Tabs defaultValue="explorer" className="flex h-full min-h-0 flex-col gap-0">
             <TabsList className="h-7 w-full justify-start rounded-none border-b bg-transparent p-0">
-              <TabsTrigger value="explorer" className="h-6 flex-none px-3">
+              <TabsTrigger value="explorer" className="h-7 flex-none px-3">
                 Explorer
               </TabsTrigger>
-              <TabsTrigger value="history" className="h-6 flex-none px-3">
+              <TabsTrigger value="history" className="h-7 flex-none px-3">
                 History
               </TabsTrigger>
             </TabsList>

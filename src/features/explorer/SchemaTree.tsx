@@ -28,6 +28,7 @@ import type { ConnectionConfig } from "@/lib/bindings/ConnectionConfig"
 import { api, errorMessage, IpcError, needsPassword } from "@/lib/ipc"
 import { useConnections } from "@/features/connections/connections-context"
 import { PasswordPrompt } from "@/features/connections/PasswordPrompt"
+import { useUiScale } from "@/components/ui-scale-context"
 import { useGuardedDisconnect } from "@/features/console/consoles-context"
 import {
   connectionKey,
@@ -40,8 +41,6 @@ import {
   type Row,
   type RowKind,
 } from "./tree-model"
-
-const ROW_HEIGHT = 22
 
 const ICONS: Partial<Record<RowKind, IconSvgElement>> = {
   connection: Plug01Icon,
@@ -83,6 +82,8 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
   const [selected, setSelected] = useState<string | null>(null)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const { px } = useUiScale()
+  const rowHeight = px(28)
 
   const connected = useMemo(
     () => new Set(Object.keys(status).filter((id) => status[id]?.state === "connected")),
@@ -250,9 +251,13 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 12,
   })
+
+  useEffect(() => {
+    virtualizer.measure()
+  }, [virtualizer, rowHeight])
 
   const selectedIndex = rows.findIndex((row) => row.key === selected)
 
@@ -345,8 +350,8 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
                     )}
                     style={{
                       top: item.start,
-                      height: ROW_HEIGHT,
-                      paddingLeft: 4 + row.depth * 14,
+                      height: rowHeight,
+                      paddingLeft: px(6) + row.depth * px(16),
                     }}
                   >
                     <span
@@ -369,7 +374,7 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
                         className="size-3.5 shrink-0 text-muted-foreground"
                       />
                     )}
-                    <span className="truncate">{row.label}</span>
+                    <span className="min-w-0 truncate">{row.label}</span>
                     {row.kind === "connection" && live?.state === "connected" && (
                       <span
                         className="size-1.5 shrink-0 rounded-full bg-emerald-500"
@@ -380,7 +385,9 @@ export function SchemaTree({ onEditConnection, onSelectConnection, onNewConsole,
                       <span className="size-1.5 shrink-0 rounded-full bg-destructive" aria-label="error" />
                     )}
                     {row.detail && (
-                      <span className="ml-1 truncate text-xs text-muted-foreground">{row.detail}</span>
+                      <span className="ml-1 w-0 min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                        {row.detail}
+                      </span>
                     )}
                   </div>
                 </ContextMenuTrigger>

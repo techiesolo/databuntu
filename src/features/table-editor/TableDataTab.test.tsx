@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { ThemeProvider } from "@/components/theme-provider"
+import { UiScaleProvider } from "@/components/ui-scale-provider"
 import { Toaster } from "@/components/ui/sonner"
 import type { TableMeta } from "@/lib/bindings/TableMeta"
 import { ConnectionsProvider } from "@/features/connections/ConnectionsProvider"
@@ -135,12 +136,14 @@ const tab = {
 function renderTab() {
   return render(
     <ThemeProvider>
-      <ConnectionsProvider>
-        <ConsolesProvider>
-          <TableDataTab tab={tab} table={tab.table} />
-          <Toaster />
-        </ConsolesProvider>
-      </ConnectionsProvider>
+      <UiScaleProvider>
+        <ConnectionsProvider>
+          <ConsolesProvider>
+            <TableDataTab tab={tab} table={tab.table} />
+            <Toaster />
+          </ConsolesProvider>
+        </ConnectionsProvider>
+      </UiScaleProvider>
     </ThemeProvider>,
   )
 }

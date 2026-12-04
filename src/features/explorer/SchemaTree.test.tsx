@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { ThemeProvider } from "@/components/theme-provider"
+import { UiScaleProvider } from "@/components/ui-scale-provider"
 import type { MetaNode } from "@/lib/bindings/MetaNode"
 import { useConnections } from "@/features/connections/connections-context"
 import { ConnectionsProvider } from "@/features/connections/ConnectionsProvider"
@@ -41,12 +42,14 @@ function handlers(overrides: Record<string, Handler> = {}): Record<string, Handl
   }
 }
 
-function renderTree() {
+function renderTree(rootPx?: number) {
   return render(
     <ThemeProvider>
-      <ConnectionsProvider>
-        <SchemaTree onEditConnection={() => {}} />
-      </ConnectionsProvider>
+      <UiScaleProvider rootPx={rootPx}>
+        <ConnectionsProvider>
+          <SchemaTree onEditConnection={() => {}} />
+        </ConnectionsProvider>
+      </UiScaleProvider>
     </ThemeProvider>,
   )
 }
@@ -66,6 +69,47 @@ describe("SchemaTree", () => {
     expect(await item("Reporting")).toBeInTheDocument()
     const requested = calls.filter((c) => c.cmd === "catalog_children").map((c) => c.args.path)
     expect(requested).toEqual([[], ["app"]])
+  })
+
+  it.each([
+    [16, "28px", "6px", "22px"],
+    [24, "42px", "9px", "33px"],
+  ])(
+    "sizes rows and indentation from the UI scale (root %ipx)",
+    async (rootPx, height, rootIndent, childIndent) => {
+      installIpc(handlers())
+      renderTree(rootPx)
+      await userEvent.dblClick(await item("Local PG"))
+      const connection = (await item("Local PG")).closest<HTMLElement>("[role=treeitem]")!
+      const database = (await item("app")).closest<HTMLElement>("[role=treeitem]")!
+      expect(connection.style.height).toBe(height)
+      expect(connection.style.paddingLeft).toBe(rootIndent)
+      expect(database.style.paddingLeft).toBe(childIndent)
+      expect(database.style.top).toBe(height)
+    },
+  )
+
+  it("re-measures row positions when the UI scale changes on a mounted tree", async () => {
+    installIpc(handlers())
+    const tree = (rootPx: number) => (
+      <ThemeProvider>
+        <UiScaleProvider rootPx={rootPx}>
+          <ConnectionsProvider>
+            <SchemaTree onEditConnection={() => {}} />
+          </ConnectionsProvider>
+        </UiScaleProvider>
+      </ThemeProvider>
+    )
+    const { rerender } = render(tree(16))
+    await userEvent.dblClick(await item("Local PG"))
+    const database = () =>
+      screen.getByText("app", { selector: "[role=treeitem] span" }).closest<HTMLElement>("[role=treeitem]")!
+    await item("app")
+    expect(database().style.top).toBe("28px")
+
+    rerender(tree(24))
+    await waitFor(() => expect(database().style.top).toBe("42px"))
+    expect(database().style.height).toBe("42px")
   })
 
   it("prompts for a password when the server requires one and retries with it", async () => {
@@ -129,10 +173,12 @@ describe("SchemaTree", () => {
     const calls = installIpc(handlers())
     render(
       <ThemeProvider>
-        <ConnectionsProvider>
-          <SchemaTree onEditConnection={() => {}} />
-          <RefreshButton />
-        </ConnectionsProvider>
+        <UiScaleProvider>
+          <ConnectionsProvider>
+            <SchemaTree onEditConnection={() => {}} />
+            <RefreshButton />
+          </ConnectionsProvider>
+        </UiScaleProvider>
       </ThemeProvider>,
     )
     await userEvent.dblClick(await item("Local PG"))

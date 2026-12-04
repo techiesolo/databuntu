@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { ThemeProvider } from "@/components/theme-provider"
+import { UiScaleProvider } from "@/components/ui-scale-provider"
 import type { ConsoleMessage } from "@/lib/bindings/ConsoleMessage"
 import type { ConsolePayload } from "@/lib/bindings/ConsolePayload"
 import { ConnectionsProvider } from "@/features/connections/ConnectionsProvider"
@@ -61,11 +62,13 @@ function baseHandlers(sql: string, overrides: Record<string, Handler> = {}): Rec
 function renderWorkspace() {
   return render(
     <ThemeProvider>
-      <ConnectionsProvider>
-        <ConsolesProvider>
-          <Workspace />
-        </ConsolesProvider>
-      </ConnectionsProvider>
+      <UiScaleProvider>
+        <ConnectionsProvider>
+          <ConsolesProvider>
+            <Workspace />
+          </ConsolesProvider>
+        </ConnectionsProvider>
+      </UiScaleProvider>
     </ThemeProvider>,
   )
 }

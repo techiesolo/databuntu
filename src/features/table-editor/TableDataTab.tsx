@@ -25,6 +25,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { useTheme } from "@/components/theme-context"
 import { gridTheme } from "@/components/result-grid/grid-theme"
+import { useUiScale } from "@/components/ui-scale-context"
 import type { Cell } from "@/lib/bindings/Cell"
 import type { SortKey } from "@/lib/bindings/SortKey"
 import type { TableMeta } from "@/lib/bindings/TableMeta"
@@ -68,6 +69,7 @@ const INSERTED = { bgCell: "rgba(16, 185, 129, 0.18)" }
 export function TableDataTab({ tab, table }: { tab: ConsoleTabInfo; table: TableRef }) {
   const { setDirty } = useConsoles()
   const { resolvedTheme } = useTheme()
+  const { factor, px } = useUiScale()
   const target = useMemo<TableTarget>(
     () => ({ id: tab.connectionId, database: tab.database, table }),
     [tab.connectionId, tab.database, table],
@@ -83,16 +85,16 @@ export function TableDataTab({ tab, table }: { tab: ConsoleTabInfo; table: Table
   const [preview, setPreview] = useState<string | null>(null)
   const [valueDialog, setValueDialog] = useState<ValueDialog | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [theme, setTheme] = useState<Partial<Theme>>(gridTheme)
+  const [theme, setTheme] = useState<Partial<Theme>>(() => gridTheme(factor))
   const [reloads, setReloads] = useState(0)
   const generation = useRef(0)
   const loaded = useRef(0)
   const inFlight = useRef(false)
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setTheme(gridTheme()))
+    const frame = requestAnimationFrame(() => setTheme(gridTheme(factor)))
     return () => cancelAnimationFrame(frame)
-  }, [resolvedTheme])
+  }, [resolvedTheme, factor])
 
   const pending = pendingCount(changes)
   useEffect(() => {
@@ -174,10 +176,10 @@ export function TableDataTab({ tab, table }: { tab: ConsoleTabInfo; table: Table
         return {
           id: column.name,
           title: `${column.name}${arrow}`,
-          width: Math.min(320, Math.max(90, column.name.length * 9 + 40)),
+          width: Math.min(px(360), Math.max(px(100), (column.name.length * 9 + 40) * factor)),
         }
       }),
-    [meta, order],
+    [meta, order, factor, px],
   )
 
   const getCellContent = useCallback(
@@ -397,7 +399,7 @@ export function TableDataTab({ tab, table }: { tab: ConsoleTabInfo; table: Table
   return (
     <div className="flex h-full min-h-0 flex-col">
       <form
-        className="flex items-center gap-1 border-b px-2 py-1 text-xs"
+        className="flex items-center gap-1.5 border-b px-2 py-1.5 text-xs"
         onSubmit={(event) => {
           event.preventDefault()
           setFilter(filterDraft.trim() === "" ? null : filterDraft)
@@ -439,7 +441,7 @@ export function TableDataTab({ tab, table }: { tab: ConsoleTabInfo; table: Table
           </Button>
         )}
       </form>
-      <div className="flex items-center gap-1 border-b px-2 py-1 text-xs">
+      <div className="flex items-center gap-1.5 border-b px-2 py-1.5 text-xs">
         <Button
           size="sm"
           variant="ghost"
@@ -522,8 +524,8 @@ export function TableDataTab({ tab, table }: { tab: ConsoleTabInfo; table: Table
           rowMarkers="both"
           smoothScrollX
           smoothScrollY
-          rowHeight={22}
-          headerHeight={26}
+          rowHeight={px(28)}
+          headerHeight={px(32)}
         />
       </div>
       <Dialog open={preview !== null} onOpenChange={(open) => !open && setPreview(null)}>

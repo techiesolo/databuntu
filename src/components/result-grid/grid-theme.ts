@@ -32,7 +32,8 @@ function cssColor(name: string): string {
   return toCanvasColor(getComputedStyle(document.documentElement).getPropertyValue(name))
 }
 
-export function gridTheme(): Partial<Theme> {
+export function gridTheme(factor = 1): Partial<Theme> {
+  const px = (size: number) => Math.round(size * factor)
   const font = getComputedStyle(document.documentElement).getPropertyValue("--font-sans").trim()
   return {
     accentColor: cssColor("--primary"),
@@ -57,9 +58,10 @@ export function gridTheme(): Partial<Theme> {
     drilldownBorder: cssColor("--border"),
     linkColor: cssColor("--primary"),
     fontFamily: font || "sans-serif",
-    baseFontStyle: "12px",
-    headerFontStyle: "600 12px",
-    cellHorizontalPadding: 6,
-    cellVerticalPadding: 2,
+    baseFontStyle: `${px(14)}px`,
+    headerFontStyle: `600 ${px(14)}px`,
+    markerFontStyle: `${px(12)}px`,
+    cellHorizontalPadding: px(8),
+    cellVerticalPadding: px(4),
   }
 }

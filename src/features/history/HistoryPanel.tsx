@@ -65,7 +65,7 @@ export function HistoryPanel() {
               className="cursor-default border-b px-2 py-1 hover:bg-muted"
             >
               <div className="truncate font-mono text-xs">{entry.sql.split("\n")[0]}</div>
-              <div className="flex gap-2 text-[11px] text-muted-foreground">
+              <div className="flex gap-2 text-xs text-muted-foreground">
                 <span className={entry.status === "error" ? "text-destructive" : undefined}>
                   {entry.status}
                 </span>

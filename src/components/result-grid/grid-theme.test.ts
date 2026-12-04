@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { toCanvasColor } from "./grid-theme"
+import { gridTheme, toCanvasColor } from "./grid-theme"
 
 describe("toCanvasColor", () => {
   it("converts achromatic oklch to the matching grey", () => {
@@ -17,5 +17,27 @@ describe("toCanvasColor", () => {
     expect(toCanvasColor("oklch(1 0 0 / 10%)")).toBe("rgba(255, 255, 255, 0.1)")
     expect(toCanvasColor("#123456")).toBe("#123456")
     expect(toCanvasColor("rgb(1, 2, 3)")).toBe("rgb(1, 2, 3)")
+  })
+})
+
+describe("gridTheme", () => {
+  it("sizes fonts and paddings at the 16px reference", () => {
+    expect(gridTheme()).toMatchObject({
+      baseFontStyle: "14px",
+      headerFontStyle: "600 14px",
+      markerFontStyle: "12px",
+      cellHorizontalPadding: 8,
+      cellVerticalPadding: 4,
+    })
+  })
+
+  it("scales and rounds with the UI factor", () => {
+    expect(gridTheme(1.125)).toMatchObject({
+      baseFontStyle: "16px",
+      headerFontStyle: "600 16px",
+      markerFontStyle: "14px",
+      cellHorizontalPadding: 9,
+      cellVerticalPadding: 5,
+    })
   })
 })
