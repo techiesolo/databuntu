@@ -11,6 +11,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { useTheme } from "@/components/theme-context"
+import { useUiScale } from "@/components/ui-scale-context"
 import type { CompletionSnapshot } from "@/lib/bindings/CompletionSnapshot"
 import { api, errorMessage, needsPassword } from "@/lib/ipc"
 import { useConnections } from "@/features/connections/connections-context"
@@ -54,6 +55,7 @@ export function CommandPalette({ onNewConnection, onNewConsole, canOpenConsole }
   const { openTable } = useConsoles()
   const guardedDisconnect = useGuardedDisconnect()
   const { resolvedTheme, setTheme } = useTheme()
+  const { zoomIn, zoomOut, resetZoom } = useUiScale()
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -108,6 +110,18 @@ export function CommandPalette({ onNewConnection, onNewConsole, canOpenConsole }
             </CommandItem>
             <CommandItem onSelect={() => run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))}>
               Toggle dark / light theme
+            </CommandItem>
+            <CommandItem onSelect={() => run(zoomIn)}>
+              Zoom in
+              <CommandShortcut>Ctrl+=</CommandShortcut>
+            </CommandItem>
+            <CommandItem onSelect={() => run(zoomOut)}>
+              Zoom out
+              <CommandShortcut>Ctrl+-</CommandShortcut>
+            </CommandItem>
+            <CommandItem onSelect={() => run(resetZoom)}>
+              Reset zoom
+              <CommandShortcut>Ctrl+0</CommandShortcut>
             </CommandItem>
           </CommandGroup>
           {connections.length > 0 && (

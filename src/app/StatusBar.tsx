@@ -1,9 +1,12 @@
+import { cn } from "@/lib/utils"
+import { useUiScale } from "@/components/ui-scale-context"
 import { useConnections } from "@/features/connections/connections-context"
 
 export function StatusBar({ connectionId }: { connectionId: string | null }) {
   const { connections, status, secretStorageAvailable } = useConnections()
   const connection = connections.find((c) => c.id === connectionId)
   const live = connectionId ? status[connectionId] : undefined
+  const { level, resetZoom } = useUiScale()
 
   return (
     <footer className="flex h-8 items-center gap-3 border-t px-2 text-xs text-muted-foreground">
@@ -22,6 +25,18 @@ export function StatusBar({ connectionId }: { connectionId: string | null }) {
           Keyring unavailable
         </span>
       )}
+      <button
+        type="button"
+        className={cn(
+          "rounded px-1 hover:bg-muted hover:text-foreground",
+          secretStorageAvailable && "ml-auto",
+        )}
+        title="Zoom (Ctrl+= / Ctrl+-); click to reset"
+        aria-label={`Zoom ${level}%, reset`}
+        onClick={resetZoom}
+      >
+        {level}%
+      </button>
     </footer>
   )
 }

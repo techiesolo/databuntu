@@ -22,7 +22,8 @@ A fast, open-source database client built for Ubuntu Linux, inspired by IDE-styl
   transaction indicator, query history
 - Table data editor: paging, sorting, WHERE filter, edit / insert / delete rows with SQL preview, all
   changes committed in one transaction with conflict detection; read-only for views and keyless tables
-- Command palette, light / dark theme following the system
+- Command palette, light / dark theme following the system, adjustable UI size (zoom, remembered across
+  restarts; the zoom level in the status bar resets it)
 
 ### Keyboard shortcuts
 
@@ -35,6 +36,8 @@ A fast, open-source database client built for Ubuntu Linux, inspired by IDE-styl
 | Cancel running query                    | Ctrl+.                |
 | Open table data (explorer)              | F4                    |
 | Edit cell (table editor)                | Enter or double-click |
+| Zoom in / out                           | Ctrl+= / Ctrl+-       |
+| Reset zoom                              | Ctrl+0                |
 
 ### Known limits in Phase 1
 

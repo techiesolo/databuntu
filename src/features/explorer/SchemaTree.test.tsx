@@ -43,9 +43,10 @@ function handlers(overrides: Record<string, Handler> = {}): Record<string, Handl
 }
 
 function renderTree(rootPx?: number) {
+  if (rootPx) localStorage.setItem("databuntu-ui-scale", String(rootPx))
   return render(
     <ThemeProvider>
-      <UiScaleProvider rootPx={rootPx}>
+      <UiScaleProvider>
         <ConnectionsProvider>
           <SchemaTree onEditConnection={() => {}} />
         </ConnectionsProvider>
@@ -89,27 +90,16 @@ describe("SchemaTree", () => {
     },
   )
 
-  it("re-measures row positions when the UI scale changes on a mounted tree", async () => {
+  it("re-measures row positions when the UI is zoomed on a mounted tree", async () => {
     installIpc(handlers())
-    const tree = (rootPx: number) => (
-      <ThemeProvider>
-        <UiScaleProvider rootPx={rootPx}>
-          <ConnectionsProvider>
-            <SchemaTree onEditConnection={() => {}} />
-          </ConnectionsProvider>
-        </UiScaleProvider>
-      </ThemeProvider>
-    )
-    const { rerender } = render(tree(16))
+    renderTree(16)
     await userEvent.dblClick(await item("Local PG"))
-    const database = () =>
-      screen.getByText("app", { selector: "[role=treeitem] span" }).closest<HTMLElement>("[role=treeitem]")!
-    await item("app")
-    expect(database().style.top).toBe("28px")
+    const database = async () => (await item("app")).closest<HTMLElement>("[role=treeitem]")!
+    expect((await database()).style.top).toBe("28px")
 
-    rerender(tree(24))
-    await waitFor(() => expect(database().style.top).toBe("42px"))
-    expect(database().style.height).toBe("42px")
+    fireEvent.keyDown(window, { key: "=", ctrlKey: true })
+    await waitFor(async () => expect((await database()).style.top).toBe("30px"))
+    expect((await database()).style.height).toBe("30px")
   })
 
   it("prompts for a password when the server requires one and retries with it", async () => {

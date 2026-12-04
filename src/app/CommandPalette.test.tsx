@@ -9,6 +9,7 @@ import { ConsolesProvider } from "@/features/console/ConsolesProvider"
 import { useConsoles } from "@/features/console/consoles-context"
 import { installIpc, sampleConnection } from "@/test/ipc-mock"
 import { CommandPalette } from "./CommandPalette"
+import { StatusBar } from "./StatusBar"
 
 function OpenTabs() {
   const { tabs } = useConsoles()
@@ -27,6 +28,7 @@ function renderPalette(onNewConnection = vi.fn()) {
               canOpenConsole={false}
             />
             <OpenTabs />
+            <StatusBar connectionId={null} />
           </ConsolesProvider>
         </ConnectionsProvider>
       </UiScaleProvider>
@@ -59,6 +61,27 @@ describe("CommandPalette", () => {
     await userEvent.click(await screen.findByText("New connection"))
     expect(onNewConnection).toHaveBeenCalled()
     expect(screen.queryByPlaceholderText(/Type a command/)).not.toBeInTheDocument()
+  })
+
+  it("zooms from the palette and resets from the status bar", async () => {
+    installIpc(handlers)
+    renderPalette()
+    expect(await screen.findByRole("button", { name: "Zoom 100%, reset" })).toBeInTheDocument()
+
+    openPalette()
+    await userEvent.click(await screen.findByText("Zoom in"))
+    expect(document.documentElement.style.fontSize).toBe("20px")
+    expect(screen.getByRole("button", { name: "Zoom 111%, reset" })).toHaveTextContent("111%")
+
+    openPalette()
+    await userEvent.click(await screen.findByText("Zoom out"))
+    openPalette()
+    await userEvent.click(await screen.findByText("Zoom out"))
+    expect(document.documentElement.style.fontSize).toBe("17px")
+
+    await userEvent.click(screen.getByRole("button", { name: "Zoom 94%, reset" }))
+    expect(document.documentElement.style.fontSize).toBe("18px")
+    expect(screen.getByRole("button", { name: "Zoom 100%, reset" })).toBeInTheDocument()
   })
 
   it("connects a connection and then offers its tables", async () => {

@@ -8,8 +8,8 @@
 ## Overview
 - Date: 2026-12-04
 - Priority: medium
-- Implementation status: pending
-- Review status: not-reviewed
+- Implementation status: done
+- Review status: reviewed; post-review fixes unreviewed
 - Description: Let the user zoom the whole UI with keyboard shortcuts and palette commands, show the level in
   the status bar, persist it, and document it.
 
@@ -60,16 +60,16 @@
 4. README + screenshot via E2E.
 
 ## Todo list
-- [ ] Steps + tests
-- [ ] Provider storage + shortcuts + tests
-- [ ] Palette + status bar + tests
-- [ ] README + screenshot
+- [x] Steps + tests
+- [x] Provider storage + shortcuts + tests
+- [x] Palette + status bar + tests
+- [x] README + screenshot
 
 ## Success criteria
-- [ ] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` exits 0; tests cover: Ctrl+= from 18 → 20,
+- [x] `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` exits 0; tests cover: Ctrl+= from 18 → 20,
       Ctrl+- at 14 stays 14, Ctrl+0 → 18, stored `"abc"` and `"19"` → 18, storage throwing → no crash,
       palette "Zoom in" → `<html>` font-size 20px and status bar `111%`
-- [ ] `pnpm tauri build --debug --no-bundle && pnpm e2e` exits 0
+- [x] `pnpm tauri build --debug --no-bundle && pnpm e2e` exits 0
 - [ ] CI on `main` green after push (`gh run list --branch main --limit 1` shows success)
 - [ ] Manual (user): Ctrl+= / Ctrl+- in the running app scale editor, grid and tree together; level survives restart
 
@@ -86,3 +86,9 @@
 
 ## Next steps
 - If users ask, a settings dialog with separate editor font size.
+
+## Execution notes
+- The E2E smoke test gained a step: Ctrl+= in the running app sets the root size to 20px and shows `111%`,
+  Ctrl+0 returns to 18px.
+- Review: 0 Critical / 0 Important, 2 Minor — both fixed (plain "Reset zoom" label; storage written from an
+  effect instead of inside the state updater).

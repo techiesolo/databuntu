@@ -41,6 +41,14 @@ try {
     if (!status.startsWith("ok")) throw new Error(`unexpected run status: ${status}`)
     if (process.env.DATABUNTU_E2E_SCREENSHOT) await app.screenshot(process.env.DATABUNTU_E2E_SCREENSHOT)
   })
+  await step("zoom the interface and reset it", async () => {
+    const rootSize = () => app.exec("return getComputedStyle(document.documentElement).fontSize")
+    await app.chord([keys.ctrl], "=")
+    if ((await rootSize()) !== "20px") throw new Error(`zoom in gave ${await rootSize()}`)
+    await app.waitFor("//button[normalize-space()='111%']")
+    await app.chord([keys.ctrl], "0")
+    if ((await rootSize()) !== "18px") throw new Error(`reset gave ${await rootSize()}`)
+  })
 } catch (error) {
   failed = true
   steps.push(`FAIL ${error instanceof Error ? error.message : String(error)}`)

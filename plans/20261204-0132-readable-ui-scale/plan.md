@@ -28,7 +28,7 @@ Out:
 | # | Phase | Status | File |
 |---|---|---|---|
 | 01 | UI scale foundation and larger default | done | [phase-01-ui-scale-foundation.md](phase-01-ui-scale-foundation.md) |
-| 02 | Zoom controls, persistence, docs | pending | [phase-02-zoom-controls.md](phase-02-zoom-controls.md) |
+| 02 | Zoom controls, persistence, docs | done | [phase-02-zoom-controls.md](phase-02-zoom-controls.md) |
 
 Each phase is committed and pushed to `main` when its checks pass.
 
