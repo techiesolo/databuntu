@@ -750,7 +750,7 @@ dependencies = [
 
 [[package]]
 name = "databuntu"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "databuntu-core",
  "databuntu-postgres",
@@ -775,7 +775,7 @@ dependencies = [
 
 [[package]]
 name = "databuntu-core"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "percent-encoding",
@@ -794,7 +794,7 @@ dependencies = [
 
 [[package]]
 name = "databuntu-postgres"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "databuntu-core",
