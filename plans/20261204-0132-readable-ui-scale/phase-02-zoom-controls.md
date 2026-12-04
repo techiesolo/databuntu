@@ -70,7 +70,7 @@
       Ctrl+- at 14 stays 14, Ctrl+0 → 18, stored `"abc"` and `"19"` → 18, storage throwing → no crash,
       palette "Zoom in" → `<html>` font-size 20px and status bar `111%`
 - [x] `pnpm tauri build --debug --no-bundle && pnpm e2e` exits 0
-- [ ] CI on `main` green after push (`gh run list --branch main --limit 1` shows success)
+- [x] CI on `main` green after push (`gh run list --branch main --limit 1` shows success)
 - [ ] Manual (user): Ctrl+= / Ctrl+- in the running app scale editor, grid and tree together; level survives restart
 
 ## Risk assessment
